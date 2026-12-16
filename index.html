@@ -1,0 +1,3361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inspección de Materias Primas v5.8</title>
+  <style>
+    :root {
+      --navy: #102a43; --navy-2: #163a5f; --steel: #486581; --ink: #1f2933;
+      --muted: #627d98; --line: #d9e2ec; --bg: #eef2f6; --card: #ffffff;
+      --accent: #0e7c86; --accent-dark: #0a5e66; --ok: #1c7c4d; --warn: #b7791f;
+      --danger: #b42318; --radius: 14px;
+      --shadow: 0 1px 2px rgba(16,42,67,.06), 0 8px 24px rgba(16,42,67,.07);
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; padding-bottom: 48px; color: var(--ink);
+      background: linear-gradient(180deg, #e8eef4 0, var(--bg) 220px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px; line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 70%, #1d4e6b 100%);
+      color: #fff; padding: 16px 20px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(16,42,67,.25);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 40px; height: 40px; flex: none; border-radius: 10px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.05rem; letter-spacing: .5px;
+    }
+    header h1 { margin: 0; font-size: 1.12rem; font-weight: 700; letter-spacing: .2px; }
+    .brand-sub { font-size: .78rem; color: #bcccdc; letter-spacing: .6px; text-transform: uppercase; margin-top: 1px; }
+    #sessionHeader {
+      background: rgba(255,255,255,.12) !important; border: 1px solid rgba(255,255,255,.3);
+      padding: 6px 8px 6px 14px !important; border-radius: 999px !important; font-size: .85rem !important;
+      display: none; align-items: center; gap: 6px;
+    }
+    #sessionHeader button {
+      background: rgba(255,255,255,.15) !important; border: 1px solid rgba(255,255,255,.45) !important;
+      color: #fff !important; border-radius: 999px !important; padding: 4px 12px !important;
+      cursor: pointer; font-weight: 600;
+    }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    h2 {
+      margin: 0 0 14px; font-size: 1rem; font-weight: 700; color: var(--navy);
+      letter-spacing: .3px; text-transform: uppercase;
+      border-bottom: 2px solid var(--line); padding-bottom: 9px; position: relative;
+    }
+    h2::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 44px; height: 2px; background: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: 5px; color: var(--steel); letter-spacing: .2px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid #bcccdc; border-radius: 9px;
+      font-size: .95rem; background: #fbfdff; color: var(--ink); outline: none;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent); background: #fff;
+      box-shadow: 0 0 0 3px rgba(14,124,134,.16);
+    }
+    .btn {
+      padding: 11px 18px; border: 1px solid transparent; border-radius: 9px;
+      font-weight: 600; cursor: pointer; font-size: .93rem; letter-spacing: .2px;
+      transition: filter .15s, transform .05s, box-shadow .15s;
+      box-shadow: 0 1px 3px rgba(16,42,67,.18);
+    }
+    .btn:hover { filter: brightness(1.07); }
+    .btn:active { transform: translateY(1px); box-shadow: none; }
+    .btn-primary { background: linear-gradient(180deg, var(--navy-2), var(--navy)); color: #fff; }
+    .btn-success { background: linear-gradient(180deg, #23875a, var(--ok)); color: #fff; }
+    .btn-warning { background: linear-gradient(180deg, #c98a1b, var(--warn)); color: #fff; }
+    .btn-danger { background: linear-gradient(180deg, #c43228, var(--danger)); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border-color: #bcccdc; box-shadow: none; }
+    .btn-outline:hover { background: #f0f4f8; filter: none; }
+    .btn-sm { padding: 6px 11px; font-size: .8rem; border-radius: 7px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1; min-width: 130px; padding: 12px; background: #fff; border: 1px solid var(--line);
+      border-radius: 10px; font-weight: 600; cursor: pointer; color: var(--steel);
+    }
+    .tab-btn.active { border-color: var(--accent); background: #e6f4f5; color: var(--accent-dark); box-shadow: inset 0 0 0 1px var(--accent); }
+    .alert-box { padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-weight: 600; font-size: .9rem; }
+    .alert-info { background: #e8f1f8; color: var(--navy-2); border: 1px solid #bcd3e8; border-left: 4px solid var(--navy-2); }
+    .alert-cobb { background: #fdf3e0; color: #7a4d12; border: 1px solid #ecd3a3; border-left: 4px solid var(--warn); }
+    .sample-item {
+      border: 1px solid var(--line); border-radius: 11px; padding: 13px 15px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #fbfdff;
+    }
+    .sample-item.done { border-left: 4px solid var(--ok); background: #f2f9f4; }
+    .sample-item.pending { border-left: 4px solid var(--warn); }
+    .folio-badge {
+      background: var(--navy); color: #fff; font-weight: 700; padding: 4px 11px;
+      border-radius: 999px; font-size: .82rem; letter-spacing: .3px;
+    }
+    .table-wrapper { overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; box-shadow: inset 0 0 0 1px #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: .82rem; white-space: nowrap; background: #fff; }
+    th, td { padding: 9px 11px; text-align: center; border-bottom: 1px solid #e4ebf2; }
+    th {
+      background: var(--navy); color: #eaf1f8; font-weight: 600; letter-spacing: .2px;
+      position: sticky; top: 0; z-index: 2;
+    }
+    tbody tr:nth-child(even) td { background: #f5f8fb; }
+    tbody tr:hover td { background: #eaf2f8; }
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(10,25,40,.62); z-index: 1000; justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal-content {
+      background: #fff; padding: 22px; border-radius: 16px; max-width: 460px; width: 100%;
+      box-shadow: 0 24px 60px rgba(10,25,40,.4); border-top: 4px solid var(--accent);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .nota { font-size: .82rem; color: var(--muted); margin-top: 12px; }
+    .rol-badge { background: #e8f1f8; color: var(--navy-2); font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: .76rem; }
+    .rol-badge.admin { background: #fdf3e0; color: #7a4d12; }
+    .inactivo { opacity: .55; }
+    .menu-top {
+      display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; position: sticky; top: 10px; z-index: 900;
+      background: rgba(255,255,255,.94); backdrop-filter: blur(6px);
+      border: 1px solid var(--line); border-radius: 13px; padding: 6px; box-shadow: var(--shadow);
+    }
+    .menu-btn {
+      flex: 1; min-width: 120px; padding: 11px 8px; background: transparent; border: none;
+      border-radius: 9px; font-weight: 600; cursor: pointer; color: var(--steel); font-size: .93rem;
+      transition: background .15s, color .15s;
+    }
+    .menu-btn:hover { background: #eef3f8; color: var(--navy); }
+    .menu-btn.active { background: linear-gradient(180deg, var(--navy-2), var(--navy)); color: #fff; box-shadow: 0 2px 6px rgba(16,42,67,.3); }
+    .catalogo-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; margin-bottom: 8px;
+      background: #fbfdff; font-weight: 600;
+    }
+    .codigo-row { display: flex; gap: 8px; }
+    .codigo-row input { flex: 1; min-width: 0; }
+    .camera-wrap { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
+    .camera-wrap video { width: 100%; display: block; max-height: 60vh; object-fit: cover; }
+    .camera-guide {
+      position: absolute; left: 8%; right: 8%; top: 32%; height: 36%;
+      border: 3px solid #2fbf71; border-radius: 12px;
+      box-shadow: 0 0 0 999px rgba(0,0,0,.35); pointer-events: none;
+    }
+    .scan-status { font-size: .9rem; color: var(--steel); margin: 12px 0; font-weight: 600; }
+    .seg { display: flex; gap: 8px; }
+    .seg-btn {
+      flex: 1; padding: 13px; border: 1.5px solid #bcccdc; border-radius: 10px; background: #fff;
+      font-weight: 700; font-size: 1rem; cursor: pointer; color: var(--muted); transition: all .12s;
+    }
+    .seg-btn.activo-si { background: var(--ok); border-color: var(--ok); color: #fff; box-shadow: 0 2px 8px rgba(28,124,77,.35); }
+    .seg-btn.activo-no { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 2px 8px rgba(180,35,24,.35); }
+    .progreso { background: #e2eaf2; border-radius: 999px; height: 14px; overflow: hidden; margin: 10px 0; }
+    .progreso-barra { background: linear-gradient(90deg, var(--accent), var(--ok)); height: 100%; width: 0%; transition: width .3s; border-radius: 999px; }
+    .ultimo-folio {
+      background: #eef8f1; border: 1px solid #a9d8bc; border-left: 5px solid var(--ok); color: #14532d;
+      border-radius: 11px; padding: 13px; margin-bottom: 14px; font-weight: 700; font-size: 1.02rem; text-align: center;
+    }
+    .lab-grupo { font-weight: 700; color: var(--navy); margin: 18px 0 9px; letter-spacing: .2px; }
+    .area-opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .area-btn {
+      padding: 30px 20px; border-radius: 16px; border: 1px solid var(--line); border-top: 5px solid var(--accent);
+      background: linear-gradient(180deg, #ffffff, #f4f8fb); color: var(--navy);
+      font-size: 1.22rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow);
+      transition: transform .12s, box-shadow .12s, border-color .12s;
+    }
+    .area-btn:hover { transform: translateY(-2px); border-color: #9fb8cc; box-shadow: 0 12px 28px rgba(16,42,67,.14); }
+    .area-btn small { display: block; margin-top: 9px; font-size: .88rem; font-weight: 400; color: var(--muted); line-height: 1.4; }
+    .motivos { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 9px; }
+    .motivo {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px;
+      background: #fbfdff; font-weight: 600; cursor: pointer;
+    }
+    .motivo input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+    .motivo.activo { border-color: #e5a49e; background: #fdf1f0; }
+    .fotos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .foto-item { position: relative; width: 96px; }
+    .foto-item img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+    .foto-item button {
+      position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: none;
+      border-radius: 50%; background: var(--danger); color: #fff; font-weight: bold; cursor: pointer;
+    }
+    .resultado-tarimas {
+      background: #eef8f1; border: 1px solid #a9d8bc; border-left: 5px solid var(--ok);
+      border-radius: 11px; padding: 15px; text-align: center; font-size: 1.08rem; font-weight: 700; color: #14532d;
+    }
+    .stepper { display: flex; gap: 6px; align-items: stretch; }
+    .stepper input { flex: 1; min-width: 0; text-align: center; font-size: 1.1rem; font-weight: 700; }
+    .step-btn {
+      width: 52px; border: none; border-radius: 10px; background: linear-gradient(180deg, var(--navy-2), var(--navy));
+      color: #fff; font-size: 1.4rem; font-weight: 700; cursor: pointer;
+    }
+    .motivo-stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+    .motivo-stepper button {
+      width: 40px; height: 40px; border: none; border-radius: 9px; background: var(--navy);
+      color: #fff; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+    }
+    .motivo-cantidad { min-width: 34px; text-align: center; font-size: 1.1rem; font-weight: 700; }
+    #loginCard { border-top: 5px solid var(--accent); box-shadow: 0 16px 40px rgba(16,42,67,.16); }
+    @media (max-width: 640px) {
+      .container { padding: 0 10px; margin-top: 14px; }
+      .card { padding: 16px 14px; border-radius: 12px; }
+      header { padding: 13px 14px; }
+      header h1 { font-size: 1rem; }
+      .menu-btn { min-width: 30%; padding: 10px 4px; font-size: .88rem; }
+      .btn { padding: 12px 14px; }
+    }
+    /* ===== Estructura v5.8: menú lateral + panel + pasos ===== */
+    .container { max-width: 1240px; }
+    .app-shell { display: flex; align-items: flex-start; gap: 18px; }
+    .contenido { flex: 1; min-width: 0; }
+    .menu-top {
+      flex-direction: column; flex-wrap: nowrap; width: 196px; flex: none;
+      position: sticky; top: 16px; margin-bottom: 0; padding: 10px;
+    }
+    .menu-btn { flex: none; min-width: 0; width: 100%; text-align: left; padding: 12px 14px; }
+    .menu-sep {
+      font-size: .68rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+      color: var(--muted); margin: 14px 8px 4px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .pantalla-sub { color: var(--muted); font-size: .88rem; margin: -6px 0 16px; }
+    .panel-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .panel-stat {
+      background: #fbfdff; border: 1px solid var(--line); border-top: 4px solid var(--accent);
+      border-radius: 12px; padding: 14px;
+    }
+    .panel-stat b { display: block; font-size: 1.7rem; line-height: 1.1; color: var(--navy); }
+    .panel-stat span { font-size: .78rem; color: var(--muted); font-weight: 600; }
+    .tabs { gap: 6px; background: #e4ebf2; border: 1px solid var(--line); border-radius: 12px; padding: 5px; }
+    .tab-btn { border: none; background: transparent; border-radius: 9px; padding: 11px 6px; }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 7px rgba(14,124,134,.35); }
+    #inicioCard, #tarimasCard, #adminCard, #catalogCard { max-width: none !important; margin: 0 0 18px !important; }
+    @media (max-width: 760px) {
+      .app-shell { gap: 10px; }
+      .menu-top { width: 104px; padding: 7px; top: 10px; }
+      .menu-btn { padding: 11px 8px; font-size: .82rem; text-align: center; }
+      .menu-sep { text-align: center; margin: 10px 2px 3px; }
+      .panel-stats { gap: 8px; }
+      .panel-stat { padding: 10px; }
+      .panel-stat b { font-size: 1.3rem; }
+      .area-opciones { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<script>
+// ============================================================
+// CONEXIÓN CON GOOGLE SHEETS — PEGA AQUÍ TU URL Y TU CLAVE
+// Con esto la app ya entra conectada en cualquier dispositivo,
+// sin pedir la URL ni la clave en cada teléfono.
+// ============================================================
+window.APP_SYNC_URL_FIJA = "https://script.google.com/macros/s/AKfycbzzb5FqEWYY-yIll8FsvyvSPW5OitaTC0rYvnmMh6y3FjlB6He1NgoU1X34LK7AdKzPaA/exec";
+window.APP_SYNC_CLAVE_FIJA = "Gerahj1991";
+</script>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">CC</div>
+    <div>
+      <h1>Control de Calidad · Materias Primas</h1>
+      <div class="brand-sub">Inspección de papel y tarimas</div>
+    </div>
+  </div>
+  <div id="sessionHeader" style="display:none; background:rgba(255,255,255,0.2); padding:5px 10px; border-radius:16px; font-size:0.85rem;">
+    <span id="headerInfo"></span>
+    <button type="button" onclick="window.appCerrarSesion()" style="margin-left:8px; background:none; border:1px solid white; color:white; border-radius:4px; cursor:pointer; padding:2px 6px;">Salir</button>
+  </div>
+</header>
+
+<div class="container">
+ <div class="app-shell">
+
+  <!-- MENÚ LATERAL (visible al iniciar sesión) -->
+  <nav id="menuTop" class="menu-top" style="display:none;">
+    <button type="button" class="menu-btn active" id="menuBtnInicio" onclick="window.appMenu('inicio')">Inicio</button>
+    <button type="button" class="menu-btn" id="menuBtnInspeccion" onclick="window.appMenu('inspeccion')">Papel</button>
+    <button type="button" class="menu-btn" id="menuBtnTarimas" onclick="window.appMenu('tarimas')">Tarimas</button>
+    <div class="menu-sep" id="menuAdminSep" style="display:none;">Administrador</div>
+    <button type="button" class="menu-btn" id="menuBtnCatalogos" onclick="window.appMenu('catalogos')" style="display:none;">Catálogos</button>
+    <button type="button" class="menu-btn" id="menuBtnHistorico" onclick="window.appMenu('historico')" style="display:none;">Histórico</button>
+    <button type="button" class="menu-btn" id="menuBtnUsuarios" onclick="window.appMenu('usuarios')" style="display:none;">Usuarios</button>
+  </nav>
+
+  <div class="contenido">
+
+  <!-- PANTALLA DE INICIO -->
+  <div id="loginCard" class="card" style="max-width: 440px; margin: 30px auto;">
+    <h2 id="loginTitulo">Inicio de Sesión</h2>
+    <p id="loginDesc" style="font-size: 0.9rem; color: #475569;">Ingresa tu usuario y clave para iniciar la inspección.</p>
+
+    <!-- Solo la primera vez: crear el administrador -->
+    <div id="setupAdmin" style="display:none;">
+      <div class="alert-box alert-cobb">Todavía no hay usuarios en el Google Sheet: crea la cuenta de <strong>administrador</strong>. Con esa clave podrás dar de alta a los demás usuarios, y solo ellos podrán entrar desde cualquier teléfono.</div>
+      <div style="margin-bottom: 12px;">
+        <label for="setupNombre">Nombre del administrador</label>
+        <input type="text" id="setupNombre" placeholder="Ej. GERARDO HERNANDEZ">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="setupUsuario">Usuario de administrador</label>
+        <input type="text" id="setupUsuario" placeholder="Ej. admin" autocomplete="username">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="setupClave">Clave de administrador</label>
+        <input type="password" id="setupClave" placeholder="Mínimo 4 caracteres" autocomplete="new-password">
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label for="setupClave2">Repite la clave</label>
+        <input type="password" id="setupClave2" placeholder="Repite la clave" autocomplete="new-password">
+      </div>
+      <button type="button" onclick="window.appCrearAdmin()" class="btn btn-primary" style="width: 100%;">Crear Administrador</button>
+    </div>
+
+    <!-- Login normal -->
+    <div id="loginNormal">
+      <div style="margin-bottom: 12px;">
+        <label for="loginFecha">Fecha de Inspección</label>
+        <input type="date" id="loginFecha">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="loginTurno">Turno</label>
+        <select id="loginTurno">
+          <option value="1">Turno 1 (7:00 a. m. a 3:00 p. m.)</option>
+          <option value="2">Turno 2 (3:00 p. m. a 10:30 p. m.)</option>
+        </select>
+        <p id="avisoTurno" class="nota" style="display:none; color:#92400e; font-weight:bold;"></p>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="loginUsuario">Usuario</label>
+        <input type="text" id="loginUsuario" placeholder="Tu usuario" autocomplete="username">
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label for="loginClave">Clave</label>
+        <input type="password" id="loginClave" placeholder="Tu clave" autocomplete="current-password" onkeydown="if(event.key==='Enter'){window.appEntrar();}">
+      </div>
+      <button type="button" onclick="window.appEntrar()" class="btn btn-primary" style="width: 100%;">Entrar</button>
+    </div>
+    <p class="nota">Los usuarios se validan contra el Google Sheet: solo entra quien tenga un usuario dado de alta por el administrador, desde cualquier teléfono.</p>
+  </div>
+
+  <!-- ADMINISTRACIÓN DE USUARIOS (solo administrador) -->
+  <div id="adminCard" class="card" style="display:none; max-width: 760px; margin: 20px auto;">
+    <h2>Administración de Usuarios</h2>
+    <p style="font-size: 0.9rem; color: #475569;">Da de alta a cada inspector con su propio usuario y clave. Quedan guardados en el Google Sheet y pueden entrar desde cualquier teléfono. El nombre que pongas aquí es el que saldrá en la tabla y en el Excel.</p>
+    <div class="grid">
+      <div>
+        <label for="altaNombre">Nombre del inspector</label>
+        <input type="text" id="altaNombre" placeholder="Ej. HUGO">
+      </div>
+      <div>
+        <label for="altaUsuario">Usuario</label>
+        <input type="text" id="altaUsuario" placeholder="Ej. hugo" autocomplete="off">
+      </div>
+      <div>
+        <label for="altaClave">Clave</label>
+        <input type="password" id="altaClave" placeholder="Mínimo 4 caracteres" autocomplete="new-password">
+      </div>
+      <div>
+        <label for="altaRol">Rol</label>
+        <select id="altaRol">
+          <option value="inspector">Inspector</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+    </div>
+    <button type="button" onclick="window.appAltaUsuario()" class="btn btn-success" style="width: 100%; margin-top: 14px;">Dar de Alta Usuario</button>
+
+    <h2 style="margin-top: 22px;">Usuarios Registrados</h2>
+    <div id="listaUsuarios"></div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+      <button type="button" onclick="window.appComenzarInspeccion()" class="btn btn-primary" style="flex:1; min-width:180px;">Comenzar Inspección</button>
+      <button type="button" onclick="window.appCerrarSesion()" class="btn btn-outline" style="flex:1; min-width:140px;">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <!-- CATÁLOGOS (solo administrador) -->
+  <div id="catalogCard" class="card" style="display:none; max-width: 860px; margin: 20px auto;">
+    <h2>Catálogos</h2>
+    <p style="font-size: 0.9rem; color: #475569;">Primero da de alta las pruebas (nombre y unidad). Después, al dar de alta cada tipo de papel, selecciona qué pruebas se le hacen y anota los parámetros de ese papel. Las pruebas se aplican automáticamente según el papel de cada muestra.</p>
+    <div class="grid">
+      <div>
+        <h2>Tipos de Papel</h2>
+        <label for="nuevoPapel">Tipo de papel</label>
+        <input type="text" id="nuevoPapel" placeholder="Ej. LHP180 o ME100">
+        <label style="margin-top:10px;">Pruebas que se le hacen a este papel</label>
+        <div id="papelPruebasLista"></div>
+        <input type="hidden" id="papelEditNombre">
+        <button type="button" id="btnGuardarPapel" onclick="window.appGuardarPapel()" class="btn btn-success" style="width:100%; margin:10px 0 8px;">Agregar Tipo de Papel</button>
+        <button type="button" id="btnCancelarPapel" onclick="window.appCancelarEditarPapel()" class="btn btn-outline" style="width:100%; margin:0 0 14px; display:none;">Cancelar Edición</button>
+        <div id="listaPapeles"></div>
+      </div>
+      <div>
+        <h2>Bobinas / Anchos (mm)</h2>
+        <label for="nuevaBobina">Nuevo número de bobina / ancho</label>
+        <input type="number" id="nuevaBobina" min="1" step="1" inputmode="numeric" pattern="[0-9]*" placeholder="Ej. 2650 o 2800" onkeydown="if(event.key==='Enter'){window.appAgregarBobina();}">
+        <button type="button" onclick="window.appAgregarBobina()" class="btn btn-success" style="width:100%; margin:10px 0 14px;">Agregar Bobina</button>
+        <div id="listaBobinas"></div>
+      </div>
+      <div>
+        <h2>Pruebas de Laboratorio</h2>
+        <label for="pruebaNombre">Nombre de la prueba</label>
+        <input type="text" id="pruebaNombre" placeholder="Ej. Humedad">
+        <label for="pruebaUnidad" style="margin-top:8px;">Unidad de medida</label>
+        <input type="text" id="pruebaUnidad" placeholder="Ej. %, gr, gr/m2, kPa">
+        <input type="hidden" id="pruebaEditId">
+        <button type="button" id="btnGuardarPrueba" onclick="window.appGuardarPrueba()" class="btn btn-success" style="width:100%; margin:10px 0 14px;">Agregar Prueba</button>
+        <div id="listaPruebas"></div>
+        <p class="nota">Aquí solo se da de alta la prueba con su unidad. Los parámetros se anotan en cada tipo de papel, porque varían según el papel.</p>
+      </div>
+      <div>
+        <h2>Proveedores de Tarimas</h2>
+        <label for="nuevoProveedor">Nuevo proveedor</label>
+        <input type="text" id="nuevoProveedor" placeholder="Ej. Nombre del proveedor" onkeydown="if(event.key==='Enter'){window.appAgregarProveedor();}">
+        <button type="button" onclick="window.appAgregarProveedor()" class="btn btn-success" style="width:100%; margin:10px 0 14px;">Agregar Proveedor</button>
+        <div id="listaProveedores"></div>
+      </div>
+    </div>
+    <p class="nota">Los catálogos se guardan en este dispositivo. Si eliminas un valor, deja de aparecer en las listas; los registros ya capturados no se modifican.</p>
+  </div>
+
+  <!-- HISTÓRICO (solo administrador, solo lectura) -->
+  <div id="historicoCard" class="card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+      <h2 style="margin:0; border:none;">Histórico de Inspecciones</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.appCopiarHistorico()">Copiar Resultados</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="window.appDescargarExcelHistorico()">Descargar Excel (.xls)</button>
+        <button type="button" class="btn btn-warning btn-sm" onclick="window.appDescargarRespaldo()">Descargar Respaldo</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('archivoRespaldo').click()">Restaurar Respaldo</button>
+        <input type="file" id="archivoRespaldo" accept=".json,application/json" style="display:none;" onchange="window.appRestaurarRespaldo(this)">
+      </div>
+    </div>
+    <p style="font-size:0.9rem; color:#475569;">Registro permanente de todas las muestras capturadas. Es de <strong>solo lectura</strong>: nadie puede modificarlo ni borrarlo desde la aplicación, ni siquiera al usar "Borrar Todo" en la tabla actual.</p>
+    <div class="grid" style="margin-bottom:12px;">
+      <div>
+        <label for="histBusqueda">Buscar (código, papel, inspector, folio...)</label>
+        <input type="text" id="histBusqueda" placeholder="Ej. 20261015113 o LHP180" oninput="window.appRenderHistorico()">
+      </div>
+      <div>
+        <label for="histFecha">Fecha</label>
+        <input type="date" id="histFecha" onchange="window.appRenderHistorico()">
+      </div>
+      <div>
+        <label for="histInspector">Inspector</label>
+        <select id="histInspector" onchange="window.appRenderHistorico()">
+          <option value="">Todos</option>
+        </select>
+      </div>
+      <div>
+        <label for="histEstado">Estado</label>
+        <select id="histEstado" onchange="window.appRenderHistorico()">
+          <option value="">Todos</option>
+          <option value="completado">Completados</option>
+          <option value="pendiente">Pendientes de laboratorio</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <strong id="histConteo">0 registros</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.appLimpiarFiltrosHistorico()">Limpiar Filtros</button>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Certificado</th>
+            <th>Fecha</th>
+            <th>Turno</th>
+            <th>Inspector</th>
+            <th>Gramaje (gr)</th>
+            <th>Peso Base (gr)</th>
+            <th>Código del Rollo</th>
+            <th>Ancho (mm)</th>
+            <th>Peso del Rollo (Kg)</th>
+            <th>COBB (gr/m2)</th>
+            <th>Libre de Materia Extraña (Si/No)</th>
+            <th>Ausencia de manchas de aceite y humedad (Si/No)</th>
+            <th>Declaración FSC Reciclado y mobius 100% (Si/No)</th>
+          </tr>
+        </thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+    <p class="nota">Se muestran primero los registros más recientes. El histórico se guarda en este dispositivo y se sincroniza a Google Sheets cuando configures la conexión abajo.</p>
+    <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-top:14px;">
+      <strong>Sincronización con Google Sheets</strong>
+      <p style="font-size:0.9rem; color:#475569;">La URL y la clave ya vienen en el código de la app, así que entra conectada en cualquier dispositivo sin configurar nada. Este apartado solo es por si un día cambias la URL o la clave y quieres corregirlas en este teléfono.</p>
+      <div class="grid">
+        <div>
+          <label for="syncUrl">URL de Apps Script (Web App)</label>
+          <input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div>
+          <label for="syncClave">Clave de sincronización</label>
+          <input type="password" id="syncClave" placeholder="La misma clave del archivo .gs">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.appGuardarConfigSync()">Guardar Configuración</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="window.appSincronizarSheets(true)">Sincronizar Ahora</button>
+      </div>
+      <p id="syncEstado" class="nota">Sincronización sin configurar.</p>
+    </div>
+
+    <h2 style="margin-top:26px;">Historial de Tarimas</h2>
+    <div class="grid" style="margin-bottom:12px;">
+      <div>
+        <label for="histTarBusqueda">Buscar proveedor, inspector o fecha</label>
+        <input type="text" id="histTarBusqueda" placeholder="Ej. proveedor o 12/12/2026" oninput="window.appRenderHistorialTarimas()">
+      </div>
+      <div>
+        <label for="tarUmbral">Alerta si el rechazo pasa de (%)</label>
+        <div class="stepper">
+          <input type="number" id="tarUmbral" min="1" max="100" step="1" inputmode="numeric">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.appGuardarUmbralTarimas()">Guardar</button>
+        </div>
+      </div>
+    </div>
+    <div id="histTarResumen" class="alert-box alert-info"></div>
+    <div style="margin-bottom:12px;">
+      <button type="button" class="btn btn-success btn-sm" onclick="window.appDescargarExcelTarimas()">Descargar Excel de Tarimas (.xls)</button>
+    </div>
+    <div id="histTarLista"></div>
+  </div>
+
+  <!-- INICIO: ELEGIR ÁREA -->
+  <div id="inicioCard" class="card" style="display:none;">
+    <h2>Panel del Turno</h2>
+    <p class="pantalla-sub">Resumen de la fecha de tu sesión y acceso directo a cada área de inspección.</p>
+    <div class="panel-stats">
+      <div class="panel-stat"><b id="panelMuestrasHoy">0</b><span>Muestras de papel hoy</span></div>
+      <div class="panel-stat"><b id="panelPendientes">0</b><span>Pendientes de laboratorio</span></div>
+      <div class="panel-stat"><b id="panelCertificados">0</b><span>Certificados abiertos</span></div>
+    </div>
+    <div class="area-opciones">
+      <button type="button" class="area-btn" onclick="window.appMenu('inspeccion')">
+        Inspeccionar Papel
+        <small>Certificados, muestras en almacén y pruebas de laboratorio.</small>
+      </button>
+      <button type="button" class="area-btn" onclick="window.appMenu('tarimas')">
+        Inspeccionar Tarimas
+        <small>Recepción en descarga, motivos de rechazo, fotos y aviso por WhatsApp.</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- INSPECCIÓN DE TARIMAS -->
+  <div id="tarimasCard" class="card" style="display:none; max-width:860px; margin:20px auto;">
+    <h2>Inspección de Tarimas</h2>
+    <p id="tarimasSesion" style="font-size:0.9rem; color:#475569;"></p>
+    <div class="grid">
+      <div>
+        <label for="tarProveedor">Proveedor (opcional)</label>
+        <select id="tarProveedor" onchange="window.appActualizarTarimas()">
+          <option value="">Selecciona el proveedor</option>
+          <option value="__OTRO__">Otro (escribir)</option>
+        </select>
+        <input type="text" id="tarProveedorOtro" placeholder="Escribe el proveedor" style="display:none; margin-top:8px;" oninput="window.appActualizarTarimas()">
+      </div>
+      <div>
+        <label for="tarUnidad">Unidad / Placas / Folio (opcional)</label>
+        <input type="text" id="tarUnidad" placeholder="Ej. Placas o folio de entrada" oninput="window.appActualizarTarimas()">
+      </div>
+      <div>
+        <label for="tarTotal">Tarimas a Inspeccionar</label>
+        <div class="stepper">
+          <button type="button" class="step-btn" onclick="window.appCambiarConteo('tarTotal',-1)">−</button>
+          <input type="number" id="tarTotal" min="0" step="1" inputmode="numeric" placeholder="Ej. 40" oninput="window.appActualizarTarimas()">
+          <button type="button" class="step-btn" onclick="window.appCambiarConteo('tarTotal',1)">+</button>
+        </div>
+      </div>
+      <div>
+        <label for="tarDanadas">Tarimas Dañadas / Rechazadas</label>
+        <div class="stepper">
+          <button type="button" class="step-btn" onclick="window.appCambiarConteo('tarDanadas',-1)">−</button>
+          <input type="number" id="tarDanadas" min="0" step="1" inputmode="numeric" placeholder="Ej. 5" oninput="window.appActualizarTarimas()">
+          <button type="button" class="step-btn" onclick="window.appCambiarConteo('tarDanadas',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div id="tarResultado" class="resultado-tarimas" style="margin-top:14px;">Tarimas en buen estado: 0</div>
+
+    <h2 style="margin-top:22px;">Motivos de Rechazo</h2>
+    <p style="font-size:0.9rem; color:#475569;">Marca con + cuántas tarimas traen cada daño. Una tarima puede tener más de un daño.</p>
+    <div class="motivos" id="tarMotivos"></div>
+
+    <h2 style="margin-top:22px;">Fotografías (máximo 5)</h2>
+    <input type="file" id="tarFotos" accept="image/*" capture="environment" multiple style="display:none;" onchange="window.appAgregarFotosTarimas(this)">
+    <button type="button" class="btn btn-primary" onclick="document.getElementById('tarFotos').click()">Tomar / Agregar Fotos</button>
+    <span id="tarFotosConteo" class="nota" style="margin-left:8px;">0 de 5 fotos</span>
+    <div class="fotos" id="tarFotosPreview"></div>
+
+    <h2 style="margin-top:22px;">Mensaje de WhatsApp</h2>
+    <textarea id="tarMensaje" rows="9" readonly></textarea>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+      <button type="button" class="btn btn-success" style="flex:2; min-width:200px;" onclick="window.appEnviarWhatsAppTarimas()">Enviar a WhatsApp</button>
+      <button type="button" class="btn btn-primary" style="flex:1; min-width:140px;" onclick="window.appCopiarMensajeTarimas()">Copiar Mensaje</button>
+      <button type="button" class="btn btn-outline" style="flex:1; min-width:140px;" onclick="window.appGuardarTarimas()">Guardar Inspección</button>
+      <button type="button" class="btn btn-outline" style="flex:1; min-width:120px;" onclick="window.appLimpiarTarimas()">Nueva</button>
+    </div>
+    <p class="nota">Al enviar, el teléfono te dejará elegir el grupo de WhatsApp. Las fotos se adjuntan al mensaje cuando el teléfono lo permite; si no, la app abre WhatsApp con el texto y adjuntas las fotos a mano. Las fotos no se guardan en la app.</p>
+
+    <h2 style="margin-top:22px;">Inspecciones Guardadas</h2>
+    <div id="tarGuardadas"></div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="mainApp" style="display:none;">
+    <div class="card" style="padding-bottom:6px;">
+      <h2>Inspección de Papel</h2>
+      <p class="pantalla-sub">Flujo por pasos: primero registras las muestras en almacén, después capturas laboratorio y al final sale la tabla.</p>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabBtn1" onclick="window.appTab(1)">1. Almacén</button>
+      <button type="button" class="tab-btn" id="tabBtn2" onclick="window.appTab(2)">2. Laboratorio (<span id="pendingCount">0</span>)</button>
+      <button type="button" class="tab-btn" id="tabBtn3" onclick="window.appTab(3)">3. Tabla y Excel (<span id="totalCount">0</span>)</button>
+    </div>
+
+    <!-- VISTA 1: ALMACEN -->
+    <div id="view1" class="card">
+      <h2>Registro de Muestras en Almacén</h2>
+      <div style="background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 14px;">
+        <div id="sinCertificado">
+          <strong>Primero abre el certificado:</strong>
+          <div class="grid" style="margin-top:10px;">
+            <div>
+              <label for="certNumero">Número de Certificado</label>
+              <input type="text" id="certNumero" inputmode="numeric" pattern="[0-9]*" placeholder="Ej. 2026001">
+            </div>
+            <div>
+              <label for="certRollos">Total de Rollos en Certificado</label>
+              <input type="number" id="certRollos" min="1" placeholder="Ej. 10" oninput="window.appCalcMuestreo()">
+            </div>
+          </div>
+          <div id="infoMuestreoPreview" class="alert-box alert-info" style="display:none;"></div>
+          <button type="button" onclick="window.appAbrirCertificado()" class="btn btn-primary" style="width:100%; margin-top:12px;">Abrir Certificado y Registrar Rollos</button>
+          <button type="button" id="btnCancelarNuevo" onclick="window.appCancelarNuevoCertificado()" class="btn btn-outline" style="width:100%; margin-top:8px; display:none;">Cancelar y Volver al Certificado Actual</button>
+        </div>
+        <div id="conCertificado" style="display:none;">
+          <div style="margin-bottom:10px;">
+            <label for="certSelector">Certificado Actual (puedes cambiar a uno anterior)</label>
+            <select id="certSelector" onchange="window.appSeleccionarCertificado(this.value)"></select>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong id="certActivoInfo">Certificado</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-warning btn-sm" onclick="window.appAgregarNuevoCertificado()">Agregar Nuevo Certificado</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.appCerrarCertificadoActual()">Cerrar Este Certificado</button>
+            </div>
+          </div>
+          <div id="infoMuestreo" class="alert-box alert-info">
+            Muestreo 30%: Tomar <strong id="muestrasRequeridas">0</strong> rollos. Llevas: <strong id="muestrasLlevadas">0</strong> de <strong id="muestrasMeta">0</strong> <strong id="muestrasEstado"></strong>
+          </div>
+          <div class="progreso"><div id="certProgresoBarra" class="progreso-barra"></div></div>
+          <div id="alertaCorte" class="alert-box alert-info">
+            Cortar muestra estándar para Peso Base (10 x 10 cm). COBB se pondrá N/A.
+          </div>
+        </div>
+      </div>
+
+      <div id="bloqueRollos" style="display:none;">
+      <div id="ultimoFolio" class="ultimo-folio" style="display:none;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <strong>Datos de la Etiqueta del Rollo:</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.appRepetirAnterior()">Repetir Gramaje y Ancho anterior</button>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="inCodigo">Código del Rollo</label>
+          <div class="codigo-row">
+            <input type="text" id="inCodigo" placeholder="Ej. 20261015113-201">
+            <button type="button" class="btn btn-primary" onclick="window.appAbrirEscaner()" title="Escanear código de barras con la cámara">Escanear</button>
+          </div>
+        </div>
+        <div>
+          <label for="inGramaje">Gramaje / Tipo de Papel</label>
+          <select id="inGramaje" onchange="window.appAlertaCorte()">
+            <option value="">Selecciona el tipo de papel</option>
+          </select>
+        </div>
+        <div>
+          <label for="inAncho">Ancho / Bobina (mm)</label>
+          <select id="inAncho">
+            <option value="">Selecciona la bobina</option>
+          </select>
+        </div>
+        <div>
+          <label for="inPeso">Peso del Rollo (Kg)</label>
+          <input type="number" id="inPeso" inputmode="numeric" placeholder="Ej. 2919" onkeydown="if(event.key==='Enter'){window.appGuardarMuestra();}">
+        </div>
+      </div>
+
+      <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #cbd5e1;">
+        <strong>Inspección Visual del Rollo:</strong>
+        <div class="grid" style="margin-top: 8px;">
+          <div>
+            <label>Libre de Materia Extraña</label>
+            <input type="hidden" id="inMateria" value="SI">
+            <div class="seg">
+              <button type="button" class="seg-btn activo-si" id="inMateriaSi" onclick="window.appMarcarVisual('inMateria','SI')">SI</button>
+              <button type="button" class="seg-btn" id="inMateriaNo" onclick="window.appMarcarVisual('inMateria','NO')">NO</button>
+            </div>
+          </div>
+          <div>
+            <label>Ausencia manchas aceite/humedad</label>
+            <input type="hidden" id="inManchas" value="SI">
+            <div class="seg">
+              <button type="button" class="seg-btn activo-si" id="inManchasSi" onclick="window.appMarcarVisual('inManchas','SI')">SI</button>
+              <button type="button" class="seg-btn" id="inManchasNo" onclick="window.appMarcarVisual('inManchas','NO')">NO</button>
+            </div>
+          </div>
+          <div>
+            <label>Declaración FSC Reciclado / Mobius</label>
+            <input type="hidden" id="inFsc" value="SI">
+            <div class="seg">
+              <button type="button" class="seg-btn activo-si" id="inFscSi" onclick="window.appMarcarVisual('inFsc','SI')">SI</button>
+              <button type="button" class="seg-btn" id="inFscNo" onclick="window.appMarcarVisual('inFsc','NO')">NO</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" onclick="window.appGuardarMuestra()" class="btn btn-success" style="width: 100%; margin-top: 16px;">
+        Registrar Muestra y Generar Folio
+      </button>
+      </div>
+    </div>
+
+    <!-- VISTA 2: LABORATORIO -->
+    <div id="view2" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0; border:none;">Captura de Pruebas en Laboratorio</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.appCopiarTablaMuestras()">Copiar Tabla</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="window.appDescargarTablaMuestras()">Descargar Tabla (.xls)</button>
+        </div>
+      </div>
+      <p style="font-size: 0.9rem; color: #475569;">Selecciona el folio escrito en tu muestra e ingresa los resultados. Los pendientes van primero, agrupados por certificado.</p>
+      <div style="margin-bottom:12px;">
+        <label for="labBusqueda">Buscar folio, código o certificado</label>
+        <input type="text" id="labBusqueda" placeholder="Ej. 12 o CERT-001" oninput="window.appRender()">
+      </div>
+      <div id="listaLaboratorio"></div>
+    </div>
+
+    <!-- VISTA 3: TABLA -->
+    <div id="view3" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2 style="margin:0; border:none;">Tabla Final para Google Sheets</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.appCopiarFilas()">Copiar Filas</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="window.appDescargarExcel()">Descargar Excel (.xls)</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="window.appBorrarTodo()">Borrar Todo</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Certificado</th>
+              <th>Fecha</th>
+              <th>Turno</th>
+              <th>Inspector</th>
+              <th>Gramaje (gr)</th>
+              <th>Peso Base (gr)</th>
+              <th>Código del Rollo</th>
+              <th>Ancho (mm)</th>
+              <th>Peso del Rollo (Kg)</th>
+              <th>COBB (gr/m2)</th>
+              <th>Libre de Materia Extraña (Si/No)</th>
+              <th>Ausencia de manchas de aceite y humedad (Si/No)</th>
+              <th>Declaración FSC Reciclado y mobius 100% (Si/No)</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  </div><!-- /contenido -->
+ </div><!-- /app-shell -->
+</div>
+
+<!-- MODAL LABORATORIO -->
+<div id="modalLab" class="modal">
+  <div class="modal-content">
+    <h2 id="modalLabTitle">Resultados Muestra</h2>
+    <p id="modalLabDesc" style="font-size:0.9rem; color:#475569;"></p>
+    <input type="hidden" id="editSampleId">
+    <div id="labPruebasDinamicas"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" class="btn btn-outline" onclick="window.appCerrarModal()">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="window.appGuardarLab(true)">Guardar y Siguiente</button>
+      <button type="button" class="btn btn-success" onclick="window.appGuardarLab(false)">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ESCÁNER DE CÓDIGO DE BARRAS -->
+<div id="modalEscaner" class="modal">
+  <div class="modal-content" style="max-width:560px;">
+    <h2>Escanear Código del Rollo</h2>
+    <p style="font-size:0.9rem; color:#475569;">Apunta la cámara al código de barras de la etiqueta y mantenlo dentro del recuadro verde.</p>
+    <div class="camera-wrap">
+      <video id="videoEscaner" autoplay muted playsinline></video>
+      <div class="camera-guide"></div>
+    </div>
+    <p id="estadoEscaner" class="scan-status">Abriendo cámara...</p>
+    <input type="file" id="fotoCodigo" accept="image/*" capture="environment" style="display:none;" onchange="window.appEscanerFoto(this)">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('fotoCodigo').click()">Tomar Foto</button>
+      <button type="button" class="btn btn-outline" id="btnLinterna" onclick="window.appLinternaEscaner()" style="display:none;">Linterna</button>
+      <button type="button" class="btn btn-outline" id="btnCambiarCamara" onclick="window.appCambiarCamara()" style="display:none;">Cambiar Cámara</button>
+      <button type="button" class="btn btn-danger" onclick="window.appCerrarEscaner()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Dos turnos: T1 7:00-15:00, T2 15:00-22:30.
+// Fuera de horario se atribuye al turno que acaba de terminar (cierre),
+// y de madrugada (0:00-4:59) a la fecha del día anterior.
+window.appTurnoSegunHora = function(hora, minutos) {
+  var t = hora * 60 + minutos;
+  if (t >= 7 * 60 && t < 15 * 60) return { turno: "1", diasOffset: 0, fueraDeHorario: false };
+  if (t >= 15 * 60 && t < 22 * 60 + 30) return { turno: "2", diasOffset: 0, fueraDeHorario: false };
+  if (t >= 22 * 60 + 30) return { turno: "2", diasOffset: 0, fueraDeHorario: true };
+  if (t < 5 * 60) return { turno: "2", diasOffset: -1, fueraDeHorario: true };
+  return { turno: "1", diasOffset: 0, fueraDeHorario: true }; // 5:00-6:59, entrada anticipada
+};
+
+window.appState = {
+  sesion: null,
+  usuarioActual: null,
+  mostrandoNuevoCertificado: false,
+  registros: (function() {
+    try {
+      var raw = localStorage.getItem("inspeccionPapelRegistrosV1");
+      var lista = raw ? JSON.parse(raw) : [];
+      return Array.isArray(lista) ? lista : [];
+    } catch (e) { return []; }
+  })(),
+  muestrasCert: 0,
+  ultimoGramaje: "",
+  ultimoAncho: ""
+};
+
+// Si había muestras capturadas, el contador y el "repetir anterior" se recuperan.
+(function() {
+  var regs = window.appState.registros;
+  if (regs.length > 0) {
+    window.appState.muestrasCert = regs.length;
+    window.appState.ultimoGramaje = regs[regs.length - 1].gramaje || "";
+    window.appState.ultimoAncho = regs[regs.length - 1].ancho || "";
+  }
+})();
+
+(function() {
+  var hoy = new Date();
+  var yyyy = hoy.getFullYear();
+  var mm = String(hoy.getMonth() + 1).padStart(2, "0");
+  var dd = String(hoy.getDate()).padStart(2, "0");
+  var regla = window.appTurnoSegunHora(hoy.getHours(), hoy.getMinutes());
+  if (regla.diasOffset !== 0) {
+    var fechaAjustada = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + regla.diasOffset);
+    yyyy = fechaAjustada.getFullYear();
+    mm = String(fechaAjustada.getMonth() + 1).padStart(2, "0");
+    dd = String(fechaAjustada.getDate()).padStart(2, "0");
+  }
+  var elFecha = document.getElementById("loginFecha");
+  if (elFecha) elFecha.value = yyyy + "-" + mm + "-" + dd;
+  var elTurno = document.getElementById("loginTurno");
+  if (elTurno) elTurno.value = regla.turno;
+  var aviso = document.getElementById("avisoTurno");
+  if (aviso && regla.fueraDeHorario) {
+    aviso.textContent = "Fuera de horario de turno: se dejó el Turno " + regla.turno +
+      (regla.diasOffset === -1 ? " con la fecha de ayer" : "") +
+      " por si es cierre del turno anterior. Si no es así, corrige fecha y turno antes de entrar.";
+    aviso.style.display = "block";
+  }
+})();
+// appMostrarLogin se define más abajo; se llama al terminar de cargar el script.
+window.addEventListener("DOMContentLoaded", function() { window.appRenderCatalogos(); window.appRenderCertificado(); window.appMostrarLogin(); });
+
+// ===== Usuarios y claves (se guardan en este dispositivo) =====
+var APP_USUARIOS_KEY = "inspeccionPapelUsuariosV1";
+
+window.appCargarUsuarios = function() {
+  try {
+    var raw = localStorage.getItem(APP_USUARIOS_KEY);
+    var lista = raw ? JSON.parse(raw) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch (e) { return []; }
+};
+
+window.appGuardarUsuarios = function(lista) {
+  localStorage.setItem(APP_USUARIOS_KEY, JSON.stringify(lista));
+};
+
+window.appEscapar = function(txt) {
+  return String(txt == null ? "" : txt)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+};
+
+// La clave nunca se guarda en texto: se guarda su huella (hash) con sal.
+window.appHashClave = async function(clave, sal) {
+  var texto = sal + "::" + clave;
+  if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+    var datos = new TextEncoder().encode(texto);
+    var buffer = await crypto.subtle.digest("SHA-256", datos);
+    return Array.from(new Uint8Array(buffer)).map(function(b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+  // Respaldo por si el navegador no ofrece crypto.subtle (ej. contexto no seguro)
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (var i = 0; i < texto.length; i++) {
+    var c = texto.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return "fb" + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+};
+
+window.appNuevaSal = function() {
+  var arr = new Uint8Array(12);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+  else for (var i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+  return Array.from(arr).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+};
+
+window.appCrearUsuario = async function(nombre, usuario, clave, rol) {
+  var sal = window.appNuevaSal();
+  return {
+    nombre: nombre.trim().toUpperCase(),
+    usuario: usuario.trim().toLowerCase(),
+    rol: rol === "admin" ? "admin" : "inspector",
+    activo: true,
+    sal: sal,
+    hash: await window.appHashClave(clave, sal)
+  };
+};
+
+window.appValidarAlta = function(nombre, usuario, clave, lista) {
+  if (!nombre.trim() || !usuario.trim() || !clave) return "Completa nombre, usuario y clave.";
+  if (/\s/.test(usuario.trim())) return "El usuario no debe llevar espacios.";
+  if (clave.length < 4) return "La clave debe tener mínimo 4 caracteres.";
+  var u = usuario.trim().toLowerCase();
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i].usuario === u) return "Ese usuario ya existe. Elige otro.";
+  }
+  return "";
+};
+
+window.appMostrarLogin = async function() {
+  document.getElementById("loginCard").style.display = "block";
+  document.getElementById("menuTop").style.display = "none";
+  document.getElementById("adminCard").style.display = "none";
+  document.getElementById("catalogCard").style.display = "none";
+  document.getElementById("historicoCard").style.display = "none";
+  document.getElementById("inicioCard").style.display = "none";
+  document.getElementById("tarimasCard").style.display = "none";
+  document.getElementById("mainApp").style.display = "none";
+  document.getElementById("sessionHeader").style.display = "none";
+  document.getElementById("setupAdmin").style.display = "none";
+  document.getElementById("loginNormal").style.display = "block";
+  document.getElementById("loginTitulo").textContent = "Inicio de Sesión";
+  document.getElementById("loginDesc").textContent = "Ingresa tu usuario y clave para iniciar la inspección.";
+  try {
+    var estado = await window.appApiSheets("estado_usuarios", {});
+    if (estado && estado.ok && !estado.hayUsuarios) {
+      document.getElementById("setupAdmin").style.display = "block";
+      document.getElementById("loginNormal").style.display = "none";
+      document.getElementById("loginTitulo").textContent = "Configuración Inicial";
+      document.getElementById("loginDesc").textContent = "Todavía no hay usuarios en el Google Sheet.";
+    }
+  } catch (e) { /* sin conexión: se queda el login normal */ }
+};
+
+window.appCrearAdmin = async function() {
+  var nombre = document.getElementById("setupNombre").value;
+  var usuario = document.getElementById("setupUsuario").value;
+  var clave = document.getElementById("setupClave").value;
+  var clave2 = document.getElementById("setupClave2").value;
+  var error = window.appValidarAlta(nombre, usuario, clave, []);
+  if (error) { alert(error); return; }
+  if (clave !== clave2) { alert("Las claves no coinciden. Revísalas."); return; }
+  try {
+    var nuevo = await window.appCrearUsuario(nombre, usuario, clave, "admin");
+    var r = await window.appApiSheets("crear_admin", { usuarioNuevo: nuevo });
+    if (!r || !r.ok) { alert((r && r.error) || "No se pudo crear el administrador."); return; }
+  } catch (e) {
+    alert("No se pudo conectar con Google Sheets. Revisa tu internet e intenta de nuevo.");
+    return;
+  }
+  document.getElementById("setupClave").value = "";
+  document.getElementById("setupClave2").value = "";
+  alert("Administrador creado en el Google Sheet. Ahora entra con tu usuario y clave.");
+  await window.appMostrarLogin();
+  document.getElementById("loginUsuario").value = usuario.trim().toLowerCase();
+};
+
+window.appEntrar = async function() {
+  var fechaRaw = document.getElementById("loginFecha").value;
+  var turno = document.getElementById("loginTurno").value;
+  var usuario = document.getElementById("loginUsuario").value.trim().toLowerCase();
+  var clave = document.getElementById("loginClave").value;
+  if (!usuario || !clave) { alert("Escribe tu usuario y tu clave."); return; }
+
+  var encontrado = null;
+  try {
+    var salResp = await window.appApiSheets("sal_usuario", { usuario: usuario });
+    var hash = await window.appHashClave(clave, (salResp && salResp.sal) || "sin-sal");
+    var r = await window.appApiSheets("login", { usuario: usuario, hash: hash });
+    if (!r || !r.ok) { alert((r && r.error) || "Usuario o clave incorrectos."); return; }
+    encontrado = { nombre: r.nombre, usuario: r.usuario, rol: r.rol, token: r.token, expira: r.expira,
+      hashLocal: await window.appHashClave(clave, "local::" + r.usuario) };
+    try { localStorage.setItem("inspeccionPapelSesionV1", JSON.stringify(encontrado)); } catch (e) {}
+  } catch (e) {
+    // Sin internet: solo entra quien ya había iniciado sesión en este teléfono.
+    var guardada = null;
+    try { guardada = JSON.parse(localStorage.getItem("inspeccionPapelSesionV1") || "null"); } catch (e2) {}
+    var hashLocal = await window.appHashClave(clave, "local::" + usuario);
+    if (guardada && guardada.usuario === usuario && guardada.expira > Date.now() &&
+        guardada.hashLocal && guardada.hashLocal === hashLocal) {
+      encontrado = guardada;
+    } else if (guardada && guardada.usuario === usuario && guardada.expira > Date.now() && guardada.hashLocal) {
+      alert("Usuario o clave incorrectos.");
+      return;
+    } else {
+      alert("No se pudo conectar con Google Sheets para validar tu usuario. Revisa tu internet e intenta de nuevo.");
+      return;
+    }
+  }
+
+  var fechaFormateada = fechaRaw;
+  if (fechaRaw && fechaRaw.indexOf("-") !== -1) {
+    var partes = fechaRaw.split("-");
+    fechaFormateada = partes[2] + "/" + partes[1] + "/" + partes[0];
+  } else {
+    var h = new Date();
+    fechaFormateada = String(h.getDate()).padStart(2, "0") + "/" + String(h.getMonth() + 1).padStart(2, "0") + "/" + h.getFullYear();
+  }
+
+  window.appState.usuarioActual = { nombre: encontrado.nombre, usuario: encontrado.usuario, rol: encontrado.rol, token: encontrado.token };
+  window.appState.sesion = { fecha: fechaFormateada, turno: turno, inspector: encontrado.nombre };
+  document.getElementById("loginClave").value = "";
+  document.getElementById("loginCard").style.display = "none";
+  document.getElementById("sessionHeader").style.display = "block";
+  document.getElementById("menuTop").style.display = "flex";
+  document.getElementById("menuBtnUsuarios").style.display = (encontrado.rol === "admin") ? "block" : "none";
+  document.getElementById("menuAdminSep").style.display = (encontrado.rol === "admin") ? "block" : "none";
+  document.getElementById("menuBtnCatalogos").style.display = (encontrado.rol === "admin") ? "block" : "none";
+  document.getElementById("menuBtnHistorico").style.display = (encontrado.rol === "admin") ? "block" : "none";
+  document.getElementById("headerInfo").textContent = "Fecha: " + fechaFormateada + " | Turno " + turno + " | " + encontrado.nombre + (encontrado.rol === "admin" ? " (Admin)" : "");
+
+  window.appMenu("inicio");
+  window.appSincronizarSheets(false);
+};
+
+// Panel del turno: solo lee datos ya existentes, no cambia nada.
+window.appRenderPanel = function() {
+  var fecha = window.appState.sesion ? window.appState.sesion.fecha : "";
+  var hoy = window.appCargarHistorico().filter(function(r) { return r.fecha === fecha; }).length;
+  var pendientes = window.appState.registros.filter(function(r) { return !r.completado; }).length;
+  var abiertos = window.appCargarCertificados().filter(function(c) { return c.abierto; }).length;
+  var e1 = document.getElementById("panelMuestrasHoy");
+  var e2 = document.getElementById("panelPendientes");
+  var e3 = document.getElementById("panelCertificados");
+  if (e1) e1.textContent = hoy;
+  if (e2) e2.textContent = pendientes;
+  if (e3) e3.textContent = abiertos;
+};
+
+window.appMenu = function(vista) {
+  var actual = window.appState.usuarioActual;
+  if (!actual) return;
+  if (["usuarios", "catalogos", "historico"].indexOf(vista) !== -1 && actual.rol !== "admin") {
+    alert("Solo el administrador puede entrar aquí.");
+    vista = "inicio";
+  }
+  document.getElementById("inicioCard").style.display = (vista === "inicio") ? "block" : "none";
+  document.getElementById("tarimasCard").style.display = (vista === "tarimas") ? "block" : "none";
+  document.getElementById("mainApp").style.display = (vista === "inspeccion") ? "block" : "none";
+  document.getElementById("adminCard").style.display = (vista === "usuarios") ? "block" : "none";
+  document.getElementById("catalogCard").style.display = (vista === "catalogos") ? "block" : "none";
+  document.getElementById("historicoCard").style.display = (vista === "historico") ? "block" : "none";
+  var botones = { inicio: "menuBtnInicio", inspeccion: "menuBtnInspeccion", tarimas: "menuBtnTarimas", usuarios: "menuBtnUsuarios", catalogos: "menuBtnCatalogos", historico: "menuBtnHistorico" };
+  for (var clave in botones) {
+    var btn = document.getElementById(botones[clave]);
+    if (clave === vista) btn.classList.add("active"); else btn.classList.remove("active");
+  }
+  if (vista === "inspeccion") { window.appRenderCatalogos(); window.appRender(); }
+  if (vista === "usuarios") window.appRenderUsuarios();
+  if (vista === "catalogos") window.appRenderCatalogos();
+  if (vista === "historico") { window.appRenderHistorico(); window.appRenderHistorialTarimas(); }
+  if (vista === "tarimas") window.appRenderTarimas();
+  if (vista === "inicio") window.appRenderPanel();
+};
+
+window.appComenzarInspeccion = function() { window.appMenu("inspeccion"); };
+window.appIrAdmin = function() { window.appMenu("usuarios"); };
+
+window.appCerrarSesion = function() {
+  window.appState.usuarioActual = null;
+  window.appState.sesion = null;
+  document.getElementById("loginClave").value = "";
+  window.appMostrarLogin();
+};
+
+window.appCambiarSesion = window.appCerrarSesion;
+
+window.appUsuariosCentrales = [];
+
+window.appAltaUsuario = async function() {
+  var actual = window.appState.usuarioActual;
+  if (!actual || actual.rol !== "admin") { alert("Solo el administrador puede dar de alta usuarios."); return; }
+  var nombre = document.getElementById("altaNombre").value;
+  var usuario = document.getElementById("altaUsuario").value;
+  var clave = document.getElementById("altaClave").value;
+  var rol = document.getElementById("altaRol").value;
+  var error = window.appValidarAlta(nombre, usuario, clave, window.appUsuariosCentrales);
+  if (error) { alert(error); return; }
+  try {
+    var nuevo = await window.appCrearUsuario(nombre, usuario, clave, rol);
+    var r = await window.appApiSheets("usuario_guardar", { token: actual.token, usuarioNuevo: nuevo });
+    if (!r || !r.ok) { alert((r && r.error) || "No se pudo dar de alta el usuario."); return; }
+  } catch (e) {
+    alert("No se pudo conectar con Google Sheets. Revisa tu internet e intenta de nuevo.");
+    return;
+  }
+  document.getElementById("altaNombre").value = "";
+  document.getElementById("altaUsuario").value = "";
+  document.getElementById("altaClave").value = "";
+  document.getElementById("altaRol").value = "inspector";
+  window.appRenderUsuarios();
+  alert("Usuario dado de alta en el Google Sheet: " + usuario.trim().toLowerCase());
+};
+
+window.appRenderUsuarios = async function() {
+  var actual = window.appState.usuarioActual;
+  var cont = document.getElementById("listaUsuarios");
+  cont.innerHTML = "<p>Cargando usuarios del Google Sheet...</p>";
+  try {
+    var r = await window.appApiSheets("usuarios_listar", { token: actual && actual.token });
+    if (!r || !r.ok) { cont.innerHTML = "<p>" + window.appEscapar((r && r.error) || "No se pudieron cargar los usuarios.") + "</p>"; return; }
+    window.appUsuariosCentrales = r.usuarios || [];
+  } catch (e) {
+    cont.innerHTML = "<p>No se pudo conectar con Google Sheets para cargar los usuarios.</p>";
+    return;
+  }
+  var lista = window.appUsuariosCentrales;
+  if (lista.length === 0) { cont.innerHTML = "<p>No hay usuarios registrados.</p>"; return; }
+  var html = "";
+  for (var i = 0; i < lista.length; i++) {
+    var u = lista[i];
+    var esYo = actual && actual.usuario === u.usuario;
+    html += "<div class='sample-item " + (u.activo ? "done" : "pending inactivo") + "'>" +
+      "<div><strong>" + window.appEscapar(u.nombre) + "</strong> (" + window.appEscapar(u.usuario) + ") " +
+      "<span class='rol-badge" + (u.rol === "admin" ? " admin" : "") + "'>" + (u.rol === "admin" ? "Administrador" : "Inspector") + "</span>" +
+      (u.activo ? "" : " <strong>Desactivado</strong>") + (esYo ? " <em>(tú)</em>" : "") + "</div>" +
+      "<div style='display:flex; gap:6px; flex-wrap:wrap;'>" +
+        "<button type='button' class='btn btn-outline btn-sm' onclick=\"window.appRestablecerClave('" + window.appEscapar(u.usuario) + "')\">Cambiar clave</button>" +
+        (esYo ? "" : "<button type='button' class='btn btn-warning btn-sm' onclick=\"window.appToggleUsuario('" + window.appEscapar(u.usuario) + "')\">" + (u.activo ? "Desactivar" : "Activar") + "</button>") +
+        (esYo ? "" : "<button type='button' class='btn btn-danger btn-sm' onclick=\"window.appEliminarUsuario('" + window.appEscapar(u.usuario) + "')\">Eliminar</button>") +
+      "</div></div>";
+  }
+  cont.innerHTML = html;
+};
+
+window.appRestablecerClave = async function(usuario) {
+  var actual = window.appState.usuarioActual;
+  if (!actual || actual.rol !== "admin") return;
+  var nueva = prompt("Nueva clave para " + usuario + " (mínimo 4 caracteres):");
+  if (nueva === null) return;
+  if (nueva.length < 4) { alert("La clave debe tener mínimo 4 caracteres."); return; }
+  var sal = window.appNuevaSal();
+  try {
+    var r = await window.appApiSheets("usuario_clave", {
+      token: actual.token, usuario: usuario, sal: sal,
+      hash: await window.appHashClave(nueva, sal)
+    });
+    if (!r || !r.ok) { alert((r && r.error) || "No se pudo cambiar la clave."); return; }
+  } catch (e) {
+    alert("No se pudo conectar con Google Sheets. Revisa tu internet e intenta de nuevo.");
+    return;
+  }
+  alert("Clave actualizada para " + usuario + ".");
+};
+
+window.appToggleUsuario = async function(usuario) {
+  var actual = window.appState.usuarioActual;
+  if (!actual || actual.rol !== "admin") return;
+  var u = window.appUsuariosCentrales.filter(function(x) { return x.usuario === usuario; })[0];
+  if (!u) return;
+  try {
+    var r = await window.appApiSheets("usuario_activo", {
+      token: actual.token, usuario: usuario, activo: !u.activo
+    });
+    if (!r || !r.ok) { alert((r && r.error) || "No se pudo cambiar el estado del usuario."); return; }
+  } catch (e) {
+    alert("No se pudo conectar con Google Sheets. Revisa tu internet e intenta de nuevo.");
+    return;
+  }
+  window.appRenderUsuarios();
+};
+
+window.appEliminarUsuario = async function(usuario) {
+  var actual = window.appState.usuarioActual;
+  if (!actual || actual.rol !== "admin") return;
+  if (!confirm("¿Eliminar al usuario " + usuario + " del Google Sheet? Ya no podrá entrar.")) return;
+  try {
+    var r = await window.appApiSheets("usuario_eliminar", { token: actual.token, usuario: usuario });
+    if (!r || !r.ok) { alert((r && r.error) || "No se pudo eliminar el usuario."); return; }
+  } catch (e) {
+    alert("No se pudo conectar con Google Sheets. Revisa tu internet e intenta de nuevo.");
+    return;
+  }
+  window.appRenderUsuarios();
+};
+
+// ===== Catálogos: tipos de papel y bobinas (solo administrador) =====
+var APP_CATALOGOS_KEY = "inspeccionPapelCatalogosV1";
+var APP_CATALOGOS_INICIALES = {
+  papeles: ["LHP180", "LHP150", "LHP120", "ME100", "ME125", "ME160"].map(function(nombre) {
+    return { nombre: nombre, pruebas: [
+      { id: "peso-base", nombre: "Peso Base", unidad: "gr", min: "", max: "" },
+      { id: "cobb", nombre: "COBB", unidad: "gr/m2", min: "", max: "" }
+    ]};
+  }),
+  bobinas: ["2650", "2800", "2500", "2400"],
+  proveedores: [],
+  pruebas: [
+    { id: "peso-base", nombre: "Peso Base", unidad: "gr", min: "", max: "", activa: true },
+    { id: "cobb", nombre: "COBB", unidad: "gr/m2", min: "", max: "", activa: true }
+  ]
+};
+
+window.appCargarCatalogos = function() {
+  try {
+    var raw = localStorage.getItem(APP_CATALOGOS_KEY);
+    if (!raw) {
+      var iniciales = JSON.parse(JSON.stringify(APP_CATALOGOS_INICIALES));
+      localStorage.setItem(APP_CATALOGOS_KEY, JSON.stringify(iniciales));
+      return iniciales;
+    }
+    var datos = JSON.parse(raw);
+    return {
+      actualizado: datos.actualizado || 0,
+      papeles: window.appNormalizarPapeles(datos.papeles),
+      bobinas: Array.isArray(datos.bobinas) ? datos.bobinas : [],
+      proveedores: Array.isArray(datos.proveedores) ? datos.proveedores : [],
+      pruebas: Array.isArray(datos.pruebas) ? datos.pruebas
+        : JSON.parse(JSON.stringify(APP_CATALOGOS_INICIALES.pruebas))
+    };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(APP_CATALOGOS_INICIALES));
+  }
+};
+
+window.appGuardarCatalogos = function(catalogos, conservarFecha) {
+  if (!conservarFecha) catalogos.actualizado = Date.now();
+  localStorage.setItem(APP_CATALOGOS_KEY, JSON.stringify(catalogos));
+};
+
+// Papeles viejos (solo nombre) se migran con Peso Base + COBB sin parámetros;
+// el administrador entra a editar cada papel para anotar sus parámetros.
+window.appNormalizarPapeles = function(papeles) {
+  if (!Array.isArray(papeles)) return [];
+  return papeles.map(function(p) {
+    if (typeof p === "string") {
+      return { nombre: p, pruebas: [
+        { id: "peso-base", nombre: "Peso Base", unidad: "gr", min: "", max: "" },
+        { id: "cobb", nombre: "COBB", unidad: "gr/m2", min: "", max: "" }
+      ]};
+    }
+    return { nombre: p.nombre || "", pruebas: Array.isArray(p.pruebas) ? p.pruebas : [] };
+  }).filter(function(p) { return p.nombre; });
+};
+
+window.appPruebasPapel = function(nombrePapel) {
+  var papel = window.appCargarCatalogos().papeles.filter(function(p) {
+    return p.nombre === nombrePapel;
+  })[0];
+  if (!papel) return [];
+  return JSON.parse(JSON.stringify(papel.pruebas || []));
+};
+
+window.appEsAdmin = function() {
+  var actual = window.appState.usuarioActual;
+  return !!(actual && actual.rol === "admin");
+};
+
+window.appRenderCatalogos = function() {
+  var catalogos = window.appCargarCatalogos();
+
+  // Listas desplegables de Almacén (conserva lo ya seleccionado si sigue existiendo)
+  var selPapel = document.getElementById("inGramaje");
+  var papelActual = selPapel.value;
+  var htmlPapel = "<option value=''>Selecciona el tipo de papel</option>";
+  catalogos.papeles.forEach(function(p) {
+    htmlPapel += "<option value='" + window.appEscapar(p.nombre) + "'>" + window.appEscapar(p.nombre) + "</option>";
+  });
+  selPapel.innerHTML = htmlPapel;
+  selPapel.value = catalogos.papeles.some(function(p) { return p.nombre === papelActual; }) ? papelActual : "";
+
+  var selBobina = document.getElementById("inAncho");
+  var bobinaActual = selBobina.value;
+  var htmlBobina = "<option value=''>Selecciona la bobina</option>";
+  catalogos.bobinas.forEach(function(b) {
+    htmlBobina += "<option value='" + window.appEscapar(b) + "'>" + window.appEscapar(b) + " mm</option>";
+  });
+  selBobina.innerHTML = htmlBobina;
+  selBobina.value = catalogos.bobinas.indexOf(bobinaActual) !== -1 ? bobinaActual : "";
+
+  // Listas de la pestaña de administración
+  var listaP = document.getElementById("listaPapeles");
+  if (listaP) {
+    listaP.innerHTML = catalogos.papeles.length === 0
+      ? "<p class='nota'>No hay tipos de papel. Agrega el primero arriba.</p>"
+      : catalogos.papeles.map(function(p, i) {
+          var resumen = (p.pruebas || []).map(function(pr) {
+            var rango = (pr.min !== "" && pr.min != null ? "mín " + pr.min : "") +
+              (pr.min !== "" && pr.min != null && pr.max !== "" && pr.max != null ? " · " : "") +
+              (pr.max !== "" && pr.max != null ? "máx " + pr.max : "");
+            return pr.nombre + (rango ? " (" + rango + " " + (pr.unidad || "") + ")" : " (sin parámetros)");
+          }).join("<br>");
+          return "<div class='catalogo-item'><span><strong>" + window.appEscapar(p.nombre) + "</strong>" +
+            (resumen ? "<br><small>" + window.appEscapar(resumen).replace(/&lt;br&gt;/g, "<br>") + "</small>" : "<br><small>Sin pruebas configuradas</small>") + "</span>" +
+            "<span style='display:flex; gap:6px; flex-wrap:wrap;'>" +
+            "<button type='button' class='btn btn-outline btn-sm' onclick='window.appEditarPapel(" + i + ")'>Editar</button>" +
+            "<button type='button' class='btn btn-danger btn-sm' onclick='window.appEliminarPapel(" + i + ")'>Eliminar</button>" +
+            "</span></div>";
+        }).join("");
+  }
+  // Proveedores: lista de administración y selector en Tarimas
+  var listaProv = document.getElementById("listaProveedores");
+  if (listaProv) {
+    listaProv.innerHTML = catalogos.proveedores.length === 0
+      ? "<p class='nota'>No hay proveedores. Agrega el primero arriba.</p>"
+      : catalogos.proveedores.map(function(p, i) {
+          return "<div class='catalogo-item'><span>" + window.appEscapar(p) + "</span>" +
+            "<button type='button' class='btn btn-danger btn-sm' onclick='window.appEliminarProveedor(" + i + ")'>Eliminar</button></div>";
+        }).join("");
+  }
+  var selProv = document.getElementById("tarProveedor");
+  if (selProv) {
+    var provActual = selProv.value;
+    selProv.innerHTML = "<option value=''>Selecciona el proveedor</option>" +
+      catalogos.proveedores.map(function(p) {
+        return "<option value='" + window.appEscapar(p) + "'>" + window.appEscapar(p) + "</option>";
+      }).join("") + "<option value='__OTRO__'>Otro (escribir)</option>";
+    selProv.value = (provActual === "__OTRO__" || catalogos.proveedores.indexOf(provActual) !== -1) ? provActual : "";
+  }
+
+  // Pruebas de laboratorio: solo nombre y unidad; parámetros por papel
+  var listaPruebas = document.getElementById("listaPruebas");
+  if (listaPruebas) {
+    listaPruebas.innerHTML = catalogos.pruebas.length === 0
+      ? "<p class='nota'>No hay pruebas. Agrega la primera arriba.</p>"
+      : catalogos.pruebas.map(function(pr) {
+          return "<div class='catalogo-item" + (pr.activa ? "" : " inactivo") + "'><span>" +
+            window.appEscapar(pr.nombre) + " (" + window.appEscapar(pr.unidad || "sin unidad") + ")" +
+            (pr.activa ? "" : "<br><small>Desactivada</small>") + "</span>" +
+            "<span style='display:flex; gap:6px; flex-wrap:wrap;'>" +
+            "<button type='button' class='btn btn-outline btn-sm' onclick=\"window.appEditarPrueba('" + pr.id + "')\">Editar</button>" +
+            "<button type='button' class='btn btn-warning btn-sm' onclick=\"window.appTogglePrueba('" + pr.id + "')\">" + (pr.activa ? "Desactivar" : "Activar") + "</button>" +
+            "<button type='button' class='btn btn-danger btn-sm' onclick=\"window.appEliminarPrueba('" + pr.id + "')\">Eliminar</button>" +
+            "</span></div>";
+        }).join("");
+  }
+  window.appRenderPapelPruebas(catalogos);
+
+  var listaB = document.getElementById("listaBobinas");
+  if (listaB) {
+    listaB.innerHTML = catalogos.bobinas.length === 0
+      ? "<p class='nota'>No hay bobinas. Agrega la primera arriba.</p>"
+      : catalogos.bobinas.map(function(b, i) {
+          return "<div class='catalogo-item'><span>" + window.appEscapar(b) + " mm</span>" +
+            "<button type='button' class='btn btn-danger btn-sm' onclick='window.appEliminarBobina(" + i + ")'>Eliminar</button></div>";
+        }).join("");
+  }
+};
+
+// Lista de pruebas con casillas para el alta/edición de un papel.
+// Solo las pruebas marcadas despliegan sus campos de parámetro.
+window.appRenderPapelPruebas = function(catalogos, seleccionadas) {
+  var cont = document.getElementById("papelPruebasLista");
+  if (!cont) return;
+  var previas = {};
+  if (seleccionadas) {
+    seleccionadas.forEach(function(pr) { previas[pr.id] = pr; });
+  } else {
+    cont.querySelectorAll(".papel-prueba").forEach(function(c) {
+      if (!c.checked) return;
+      var minEl = document.getElementById("papelMin-" + c.value);
+      var maxEl = document.getElementById("papelMax-" + c.value);
+      previas[c.value] = { id: c.value, min: minEl ? minEl.value : "", max: maxEl ? maxEl.value : "" };
+    });
+  }
+  var activas = catalogos.pruebas.filter(function(pr) { return pr.activa; });
+  cont.innerHTML = activas.length === 0
+    ? "<p class='nota'>Primero da de alta las pruebas en Pruebas de Laboratorio.</p>"
+    : activas.map(function(pr) {
+        var sel = previas[pr.id];
+        return "<div style='border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-bottom:8px;'>" +
+          "<label class='motivo' style='border:none; padding:0;'>" +
+          "<input type='checkbox' class='papel-prueba' value='" + pr.id + "'" + (sel ? " checked" : "") +
+          " onchange=\"document.getElementById('papelParams-" + pr.id + "').style.display=this.checked?'grid':'none'\"> " +
+          window.appEscapar(pr.nombre) + " (" + window.appEscapar(pr.unidad || "sin unidad") + ")</label>" +
+          "<div id='papelParams-" + pr.id + "' class='grid' style='margin-top:8px; display:" + (sel ? "grid" : "none") + ";'>" +
+          "<div><label>Parámetro mínimo (" + window.appEscapar(pr.unidad || "") + ")</label>" +
+          "<input type='number' step='any' inputmode='decimal' id='papelMin-" + pr.id + "' value='" + window.appEscapar(sel ? sel.min : "") + "' placeholder='Ej. 171'></div>" +
+          "<div><label>Parámetro máximo (" + window.appEscapar(pr.unidad || "") + ")</label>" +
+          "<input type='number' step='any' inputmode='decimal' id='papelMax-" + pr.id + "' value='" + window.appEscapar(sel ? sel.max : "") + "' placeholder='Ej. 189'></div>" +
+          "</div></div>";
+      }).join("");
+};
+
+window.appGuardarPapel = function() {
+  if (!window.appEsAdmin()) { alert("Solo el administrador puede dar de alta tipos de papel."); return; }
+  var valor = document.getElementById("nuevoPapel").value.trim().toUpperCase();
+  var editNombre = document.getElementById("papelEditNombre").value;
+  if (!valor) { alert("Escribe el tipo de papel."); return; }
+  var catalogos = window.appCargarCatalogos();
+  if (catalogos.papeles.some(function(p) { return p.nombre === valor && p.nombre !== editNombre; })) {
+    alert("Ese tipo de papel ya está en la lista."); return;
+  }
+  var marcadas = [];
+  document.querySelectorAll(".papel-prueba:checked").forEach(function(c) { marcadas.push(c.value); });
+  if (marcadas.length === 0) {
+    alert("Selecciona al menos una prueba que se le haga a este papel."); return;
+  }
+  var pruebasPapel = [];
+  for (var i = 0; i < marcadas.length; i++) {
+    var pr = catalogos.pruebas.filter(function(x) { return x.id === marcadas[i]; })[0];
+    if (!pr) continue;
+    var min = document.getElementById("papelMin-" + pr.id).value.trim();
+    var max = document.getElementById("papelMax-" + pr.id).value.trim();
+    if (min === "" && max === "") {
+      alert("Anota el parámetro de " + pr.nombre + " para este papel (mínimo, máximo o ambos). No puede quedar en blanco.");
+      return;
+    }
+    if ((min !== "" && isNaN(parseFloat(min))) || (max !== "" && isNaN(parseFloat(max)))) {
+      alert("Los parámetros de " + pr.nombre + " deben ser números."); return;
+    }
+    if (min !== "" && max !== "" && parseFloat(min) > parseFloat(max)) {
+      alert("En " + pr.nombre + ", el parámetro mínimo no puede ser mayor que el máximo."); return;
+    }
+    pruebasPapel.push({ id: pr.id, nombre: pr.nombre, unidad: pr.unidad, min: min, max: max });
+  }
+  if (editNombre) {
+    catalogos.papeles.forEach(function(p) {
+      if (p.nombre === editNombre) { p.nombre = valor; p.pruebas = pruebasPapel; }
+    });
+  } else {
+    catalogos.papeles.push({ nombre: valor, pruebas: pruebasPapel });
+  }
+  catalogos.papeles.sort(function(a, b) { return a.nombre.localeCompare(b.nombre); });
+  window.appGuardarCatalogos(catalogos);
+  window.appCancelarEditarPapel();
+  window.appRenderCatalogos();
+};
+
+window.appEditarPapel = function(indice) {
+  if (!window.appEsAdmin()) return;
+  var catalogos = window.appCargarCatalogos();
+  var papel = catalogos.papeles[indice];
+  if (!papel) return;
+  document.getElementById("nuevoPapel").value = papel.nombre;
+  document.getElementById("papelEditNombre").value = papel.nombre;
+  document.getElementById("btnGuardarPapel").textContent = "Guardar Cambios del Papel";
+  document.getElementById("btnCancelarPapel").style.display = "block";
+  window.appRenderPapelPruebas(catalogos, papel.pruebas || []);
+  document.getElementById("nuevoPapel").focus();
+};
+
+window.appCancelarEditarPapel = function() {
+  document.getElementById("nuevoPapel").value = "";
+  document.getElementById("papelEditNombre").value = "";
+  document.getElementById("btnGuardarPapel").textContent = "Agregar Tipo de Papel";
+  document.getElementById("btnCancelarPapel").style.display = "none";
+  window.appRenderPapelPruebas(window.appCargarCatalogos(), []);
+};
+
+window.appEliminarPapel = function(indice) {
+  if (!window.appEsAdmin()) return;
+  var catalogos = window.appCargarCatalogos();
+  var valor = catalogos.papeles[indice] && catalogos.papeles[indice].nombre;
+  if (!valor) return;
+  if (!confirm("¿Eliminar el tipo de papel " + valor + " de la lista?")) return;
+  catalogos.papeles.splice(indice, 1);
+  window.appGuardarCatalogos(catalogos);
+  window.appRenderCatalogos();
+};
+
+window.appAgregarBobina = function() {
+  if (!window.appEsAdmin()) { alert("Solo el administrador puede dar de alta bobinas."); return; }
+  var numero = parseFloat(document.getElementById("nuevaBobina").value);
+  if (!numero || numero <= 0) { alert("Escribe un número de bobina / ancho válido en mm."); return; }
+  var valor = String(numero);
+  var catalogos = window.appCargarCatalogos();
+  if (catalogos.bobinas.indexOf(valor) !== -1) { alert("Esa bobina ya está en la lista."); return; }
+  catalogos.bobinas.push(valor);
+  catalogos.bobinas.sort(function(a, b) { return parseFloat(a) - parseFloat(b); });
+  window.appGuardarCatalogos(catalogos);
+  document.getElementById("nuevaBobina").value = "";
+  window.appRenderCatalogos();
+};
+
+window.appEliminarBobina = function(indice) {
+  if (!window.appEsAdmin()) return;
+  var catalogos = window.appCargarCatalogos();
+  var valor = catalogos.bobinas[indice];
+  if (valor === undefined) return;
+  if (!confirm("¿Eliminar la bobina " + valor + " mm de la lista?")) return;
+  catalogos.bobinas.splice(indice, 1);
+  window.appGuardarCatalogos(catalogos);
+  window.appRenderCatalogos();
+};
+
+// ===== Histórico permanente (solo administrador, solo lectura) =====
+var APP_HISTORICO_KEY = "inspeccionPapelHistoricoV1";
+var APP_REGISTROS_KEY = "inspeccionPapelRegistrosV1";
+
+window.appGuardarRegistros = function() {
+  try { localStorage.setItem(APP_REGISTROS_KEY, JSON.stringify(window.appState.registros)); } catch (e) {}
+};
+
+window.appCargarHistorico = function() {
+  try {
+    var raw = localStorage.getItem(APP_HISTORICO_KEY);
+    var lista = raw ? JSON.parse(raw) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch (e) { return []; }
+};
+
+// Cada muestra entra al histórico al registrarse y se actualiza con
+// los resultados de laboratorio. Nunca se elimina desde la aplicación.
+window.appArchivarEnHistorico = function(registro) {
+  var historico = window.appCargarHistorico();
+  var copia = JSON.parse(JSON.stringify(registro));
+  copia.actualizado = Date.now();
+  var existe = false;
+  for (var i = 0; i < historico.length; i++) {
+    if (historico[i].id === registro.id) { historico[i] = copia; existe = true; break; }
+  }
+  if (!existe) historico.push(copia);
+  try { localStorage.setItem(APP_HISTORICO_KEY, JSON.stringify(historico)); } catch (e) {}
+};
+
+window.appNuevoId = function() {
+  var id = Date.now() * 1000 + Math.floor(Math.random() * 1000);
+  var regs = window.appState.registros;
+  for (var i = 0; i < regs.length; i++) {
+    if (regs[i].id === id) return window.appNuevoId();
+  }
+  return id;
+};
+
+window.appNormalizarTexto = function(txt) {
+  return String(txt == null ? "" : txt).toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+};
+
+window.appFiltrarHistorico = function() {
+  var historico = window.appCargarHistorico();
+  var busqueda = window.appNormalizarTexto(document.getElementById("histBusqueda").value.trim());
+  var fechaRaw = document.getElementById("histFecha").value;
+  var fecha = "";
+  if (fechaRaw && fechaRaw.indexOf("-") !== -1) {
+    var partes = fechaRaw.split("-");
+    fecha = partes[2] + "/" + partes[1] + "/" + partes[0];
+  }
+  var inspector = document.getElementById("histInspector").value;
+  var estado = document.getElementById("histEstado").value;
+
+  var filtrados = historico.filter(function(r) {
+    if (fecha && r.fecha !== fecha) return false;
+    if (inspector && r.inspector !== inspector) return false;
+    if (estado === "completado" && !r.completado) return false;
+    if (estado === "pendiente" && r.completado) return false;
+    if (busqueda) {
+      var texto = window.appNormalizarTexto([
+        r.folio, r.fecha, r.turno, r.inspector, r.certificado, r.gramaje, r.pesoBase,
+        r.codigo, r.ancho, r.pesoRollo, r.cobb, r.materia, r.manchas, r.fsc,
+        r.completado ? "completado" : "pendiente"
+      ].join(" "));
+      var palabras = busqueda.split(/\s+/);
+      for (var i = 0; i < palabras.length; i++) {
+        if (texto.indexOf(palabras[i]) === -1) return false;
+      }
+    }
+    return true;
+  });
+  filtrados.sort(function(a, b) { return b.id - a.id; }); // más recientes primero
+  return filtrados;
+};
+
+window.appRenderHistorico = function() {
+  if (!window.appEsAdmin()) return;
+  var historico = window.appCargarHistorico();
+
+  // Opciones de inspector según lo que exista en el histórico
+  var sel = document.getElementById("histInspector");
+  var seleccionado = sel.value;
+  var inspectores = [];
+  historico.forEach(function(r) {
+    if (inspectores.indexOf(r.inspector) === -1) inspectores.push(r.inspector);
+  });
+  inspectores.sort();
+  sel.innerHTML = "<option value=''>Todos</option>" + inspectores.map(function(nombre) {
+    return "<option value='" + window.appEscapar(nombre) + "'>" + window.appEscapar(nombre) + "</option>";
+  }).join("");
+  sel.value = inspectores.indexOf(seleccionado) !== -1 ? seleccionado : "";
+
+  var filtrados = window.appFiltrarHistorico();
+  document.getElementById("histConteo").textContent =
+    filtrados.length + (filtrados.length === 1 ? " registro" : " registros") +
+    " de " + historico.length + " en el histórico";
+
+  var tbody = document.getElementById("histBody");
+  if (filtrados.length === 0) {
+    tbody.innerHTML = "<tr><td colspan='13'>No se encontraron registros con esos criterios.</td></tr>";
+    return;
+  }
+  tbody.innerHTML = filtrados.map(function(r) {
+    return "<tr>" +
+      "<td>" + window.appEscapar(r.certificado || "S/N") + "</td>" +
+      "<td>" + window.appEscapar(r.fecha) + "</td>" +
+      "<td>" + window.appEscapar(r.turno) + "</td>" +
+      "<td>" + window.appEscapar(r.inspector) + "</td>" +
+      "<td>" + window.appEscapar(r.gramaje) + "</td>" +
+      "<td>" + window.appEscapar(r.pesoBase || "Pendiente") + "</td>" +
+      "<td>" + window.appEscapar(r.codigo) + "</td>" +
+      "<td>" + window.appEscapar(r.ancho) + "</td>" +
+      "<td>" + window.appEscapar(r.pesoRollo) + "</td>" +
+      "<td>" + window.appEscapar(r.cobb || "Pendiente") + "</td>" +
+      "<td>" + window.appEscapar(r.materia) + "</td>" +
+      "<td>" + window.appEscapar(r.manchas) + "</td>" +
+      "<td>" + window.appEscapar(r.fsc) + "</td>" +
+    "</tr>";
+  }).join("");
+};
+
+window.appLimpiarFiltrosHistorico = function() {
+  document.getElementById("histBusqueda").value = "";
+  document.getElementById("histFecha").value = "";
+  document.getElementById("histInspector").value = "";
+  document.getElementById("histEstado").value = "";
+  window.appRenderHistorico();
+};
+
+// ===== Escáner de código de barras con la cámara =====
+window.appEscaner = {
+  stream: null,
+  detector: null,
+  activo: false,
+  detectando: false,
+  camaras: [],
+  indiceCamara: 0,
+  linterna: false
+};
+
+window.appFormatosCodigo = async function() {
+  var deseados = ["code_128", "code_39", "code_93", "codabar", "ean_13", "ean_8",
+    "upc_a", "upc_e", "itf", "qr_code", "data_matrix", "pdf417", "aztec"];
+  try {
+    var soportados = await BarcodeDetector.getSupportedFormats();
+    var formatos = deseados.filter(function(f) { return soportados.indexOf(f) !== -1; });
+    return formatos.length > 0 ? formatos : undefined;
+  } catch (e) { return undefined; }
+};
+
+window.appEstadoEscaner = function(texto) {
+  document.getElementById("estadoEscaner").textContent = texto;
+};
+
+window.appAbrirEscaner = async function() {
+  document.getElementById("modalEscaner").style.display = "flex";
+  window.appEstadoEscaner("Abriendo cámara...");
+
+  if (!("BarcodeDetector" in window)) {
+    window.appEstadoEscaner("Este navegador no puede leer códigos de barras, ni en vivo ni desde foto. Abre la app en Chrome actualizado en Android o captura el código a mano.");
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    window.appEstadoEscaner("La cámara en vivo está bloqueada porque la app se abrió como archivo local o dentro de otra app: el navegador solo permite cámara en vivo en páginas seguras (https). Pero el botón Tomar Foto sí funciona: tomas la foto del código y la app lo reconoce y lo escribe sola.");
+    return;
+  }
+  try {
+    var formatos = await window.appFormatosCodigo();
+    window.appEscaner.detector = new BarcodeDetector(formatos ? { formats: formatos } : undefined);
+    await window.appIniciarCamara(null);
+  } catch (e) {
+    if (e && e.name === "NotAllowedError") {
+      window.appEstadoEscaner("El permiso de cámara está denegado. Actívalo en los ajustes del navegador para este sitio, o usa Tomar Foto: la app reconoce el código desde la foto.");
+    } else if (e && e.name === "NotFoundError") {
+      window.appEstadoEscaner("No se encontró cámara en este equipo. Usa Tomar Foto o captura el código a mano.");
+    } else if (e && e.name === "NotReadableError") {
+      window.appEstadoEscaner("La cámara está ocupada por otra app. Ciérrala e intenta de nuevo, o usa Tomar Foto.");
+    } else {
+      window.appEstadoEscaner("No se pudo abrir la cámara en vivo. Usa Tomar Foto: tomas la foto del código y la app lo reconoce y lo escribe sola.");
+    }
+  }
+};
+
+window.appIniciarCamara = async function(deviceId) {
+  window.appDetenerCamara();
+  var videoConfig = deviceId
+    ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    : { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } };
+  var stream = await navigator.mediaDevices.getUserMedia({ video: videoConfig, audio: false });
+  window.appEscaner.stream = stream;
+  window.appEscaner.activo = true;
+  window.appEscaner.linterna = false;
+
+  var video = document.getElementById("videoEscaner");
+  video.srcObject = stream;
+  await video.play();
+
+  // Cámaras disponibles y linterna, si el equipo las ofrece
+  try {
+    var dispositivos = await navigator.mediaDevices.enumerateDevices();
+    window.appEscaner.camaras = dispositivos.filter(function(d) { return d.kind === "videoinput"; });
+  } catch (e) { window.appEscaner.camaras = []; }
+  document.getElementById("btnCambiarCamara").style.display =
+    window.appEscaner.camaras.length > 1 ? "inline-block" : "none";
+
+  var track = stream.getVideoTracks()[0];
+  var capacidades = (track && track.getCapabilities) ? track.getCapabilities() : {};
+  document.getElementById("btnLinterna").style.display = capacidades.torch ? "inline-block" : "none";
+
+  window.appEstadoEscaner("Buscando código de barras...");
+  window.appEscanearLoop();
+};
+
+window.appEscanearLoop = async function() {
+  var esc = window.appEscaner;
+  if (!esc.activo || !esc.detector) return;
+  var video = document.getElementById("videoEscaner");
+  if (!esc.detectando && video.readyState >= 2) {
+    esc.detectando = true;
+    try {
+      var codigos = await esc.detector.detect(video);
+      if (codigos && codigos.length > 0 && codigos[0].rawValue) {
+        esc.detectando = false;
+        window.appCodigoDetectado(codigos[0].rawValue);
+        return;
+      }
+    } catch (e) { /* sigue intentando con el siguiente cuadro */ }
+    esc.detectando = false;
+  }
+  if (esc.activo) setTimeout(window.appEscanearLoop, 200);
+};
+
+window.appCodigoDetectado = function(valor) {
+  var codigo = String(valor || "").trim();
+  if (!codigo) return;
+  document.getElementById("inCodigo").value = codigo;
+  if (navigator.vibrate) navigator.vibrate(120);
+  window.appCerrarEscaner();
+  var siguiente = document.getElementById("inGramaje");
+  if (siguiente) siguiente.focus();
+};
+
+window.appDetenerCamara = function() {
+  var esc = window.appEscaner;
+  esc.activo = false;
+  if (esc.stream) {
+    esc.stream.getTracks().forEach(function(track) { track.stop(); });
+    esc.stream = null;
+  }
+  var video = document.getElementById("videoEscaner");
+  if (video) video.srcObject = null;
+};
+
+window.appCerrarEscaner = function() {
+  window.appDetenerCamara();
+  document.getElementById("modalEscaner").style.display = "none";
+};
+
+window.appCambiarCamara = async function() {
+  var esc = window.appEscaner;
+  if (esc.camaras.length < 2) return;
+  esc.indiceCamara = (esc.indiceCamara + 1) % esc.camaras.length;
+  try {
+    window.appEstadoEscaner("Cambiando de cámara...");
+    await window.appIniciarCamara(esc.camaras[esc.indiceCamara].deviceId);
+  } catch (e) {
+    window.appEstadoEscaner("No se pudo cambiar de cámara.");
+  }
+};
+
+window.appLinternaEscaner = async function() {
+  var esc = window.appEscaner;
+  if (!esc.stream) return;
+  var track = esc.stream.getVideoTracks()[0];
+  if (!track) return;
+  try {
+    esc.linterna = !esc.linterna;
+    await track.applyConstraints({ advanced: [{ torch: esc.linterna }] });
+  } catch (e) {
+    esc.linterna = false;
+    window.appEstadoEscaner("La linterna no está disponible en esta cámara.");
+  }
+};
+
+// Respaldo: leer el código desde una foto.
+// Sí reconoce el código de barras: la foto se analiza igual que la cámara en vivo.
+window.appEscanerFoto = async function(input) {
+  var archivo = input.files && input.files[0];
+  input.value = "";
+  if (!archivo) return;
+  if (!("BarcodeDetector" in window)) {
+    window.appEstadoEscaner("Este navegador no puede leer códigos de barras, ni desde foto. Abre la app en Chrome actualizado en Android o captura el código a mano.");
+    return;
+  }
+  try {
+    window.appEstadoEscaner("Leyendo la foto...");
+    if (!window.appEscaner.detector) {
+      var formatos = await window.appFormatosCodigo();
+      window.appEscaner.detector = new BarcodeDetector(formatos ? { formats: formatos } : undefined);
+    }
+    var detector = window.appEscaner.detector;
+    var imagen = await createImageBitmap(archivo);
+    var intentos = [imagen];
+    // Foto reducida: a veces el código se lee mejor sin tanto detalle
+    try {
+      intentos.push(await createImageBitmap(archivo, { resizeWidth: 1600, resizeQuality: "high" }));
+    } catch (e) { /* este navegador no reduce: se sigue con la original */ }
+    // Foto girada 90° y 270°: por si la etiqueta quedó de lado
+    [90, 270].forEach(function(grados) {
+      try {
+        var lienzo = document.createElement("canvas");
+        lienzo.width = imagen.height;
+        lienzo.height = imagen.width;
+        var ctx = lienzo.getContext("2d");
+        ctx.translate(lienzo.width / 2, lienzo.height / 2);
+        ctx.rotate(grados * Math.PI / 180);
+        ctx.drawImage(imagen, -imagen.width / 2, -imagen.height / 2);
+        intentos.push(lienzo);
+      } catch (e) { /* sin giro: se sigue con los demás intentos */ }
+    });
+    for (var i = 0; i < intentos.length; i++) {
+      var codigos = await detector.detect(intentos[i]);
+      if (codigos && codigos.length > 0 && codigos[0].rawValue) {
+        window.appCodigoDetectado(codigos[0].rawValue);
+        return;
+      }
+    }
+    window.appEstadoEscaner("No se encontró código en la foto. Acércate más para que el código llene la foto, con buena luz y sin que se mueva, y vuelve a intentar.");
+  } catch (e) {
+    window.appEstadoEscaner("No se pudo leer la foto. Intenta de nuevo o captura el código a mano.");
+  }
+};
+
+// ===== Certificados: primero el certificado, dentro van los rollos =====
+var APP_CERTIFICADOS_KEY = "inspeccionPapelCertificadosV1";
+
+window.appCargarCertificados = function() {
+  try {
+    var raw = localStorage.getItem(APP_CERTIFICADOS_KEY);
+    var lista = raw ? JSON.parse(raw) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch (e) { return []; }
+};
+
+window.appGuardarCertificados = function(lista, conservarFecha) {
+  if (!conservarFecha) {
+    var ahora = Date.now();
+    lista.forEach(function(c) { c.actualizado = ahora; });
+  }
+  try { localStorage.setItem(APP_CERTIFICADOS_KEY, JSON.stringify(lista)); } catch (e) {}
+};
+
+window.appCertificadoActivo = function() {
+  var lista = window.appCargarCertificados();
+  var primeroAbierto = null;
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i].abierto && lista[i].seleccionado) return lista[i];
+    if (lista[i].abierto && !primeroAbierto) primeroAbierto = lista[i];
+  }
+  return primeroAbierto;
+};
+
+window.appMetaMuestreo = function(totalRollos) {
+  return Math.max(1, Math.round(totalRollos * 0.30));
+};
+
+// El avance se cuenta desde el histórico: borrar la tabla actual no lo altera.
+window.appConteoCertificado = function(cert) {
+  return window.appCargarHistorico().filter(function(r) {
+    return r.certId === cert.id;
+  }).length;
+};
+
+window.appRenderCertificado = function() {
+  var cert = window.appCertificadoActivo();
+  var sin = document.getElementById("sinCertificado");
+  var con = document.getElementById("conCertificado");
+  var bloque = document.getElementById("bloqueRollos");
+  if (!sin || !con || !bloque) return;
+  var mostrandoFormulario = !cert || window.appState.mostrandoNuevoCertificado;
+  sin.style.display = mostrandoFormulario ? "block" : "none";
+  con.style.display = mostrandoFormulario ? "none" : "block";
+  bloque.style.display = mostrandoFormulario ? "none" : "block";
+  var btnCancelar = document.getElementById("btnCancelarNuevo");
+  if (btnCancelar) btnCancelar.style.display = (cert && window.appState.mostrandoNuevoCertificado) ? "block" : "none";
+  if (mostrandoFormulario) { window.appCalcMuestreo(); return; }
+
+  // Selector con todos los certificados abiertos y su avance
+  var selector = document.getElementById("certSelector");
+  var abiertos = window.appCargarCertificados().filter(function(c) { return c.abierto; });
+  selector.innerHTML = abiertos.map(function(c) {
+    var metaC = window.appMetaMuestreo(c.totalRollos);
+    var llevasC = window.appConteoCertificado(c);
+    return "<option value='" + c.id + "'>Cert. " + window.appEscapar(c.numero) +
+      " — " + llevasC + " de " + metaC + " muestras</option>";
+  }).join("");
+  selector.value = String(cert.id);
+
+  var meta = window.appMetaMuestreo(cert.totalRollos);
+  var llevadas = window.appConteoCertificado(cert);
+  window.appState.muestrasCert = llevadas;
+  document.getElementById("certActivoInfo").textContent =
+    "Certificado No. " + cert.numero + " | Total: " + cert.totalRollos + " rollos";
+  document.getElementById("muestrasRequeridas").textContent = meta;
+  document.getElementById("muestrasMeta").textContent = meta;
+  document.getElementById("muestrasLlevadas").textContent = llevadas;
+  document.getElementById("muestrasEstado").textContent =
+    llevadas >= meta ? "— Muestreo completo." : "— Faltan " + (meta - llevadas) + ".";
+  var barra = document.getElementById("certProgresoBarra");
+  if (barra) barra.style.width = Math.min(100, Math.round((llevadas / meta) * 100)) + "%";
+  window.appAlertaCorte();
+};
+
+window.appSeleccionarCertificado = function(id) {
+  var lista = window.appCargarCertificados();
+  lista.forEach(function(c) { c.seleccionado = (String(c.id) === String(id) && c.abierto); });
+  window.appGuardarCertificados(lista);
+  window.appState.mostrandoNuevoCertificado = false;
+  window.appRenderCertificado();
+};
+
+window.appAbrirCertificado = function() {
+  var numero = document.getElementById("certNumero").value.trim().toUpperCase();
+  var total = parseInt(document.getElementById("certRollos").value, 10);
+  if (!numero) { alert("Anota el número de certificado."); return; }
+  if (!/^\d+$/.test(numero)) { alert("El número de certificado solo lleva números."); return; }
+  if (!total || total < 1) { alert("Anota cuántos rollos trae el certificado."); return; }
+  var lista = window.appCargarCertificados();
+  var existente = null;
+  lista.forEach(function(c) { if (c.numero === numero) existente = c; });
+  if (existente && !existente.abierto) {
+    if (!confirm("El certificado " + numero + " ya existía y estaba cerrado. ¿Quieres reabrirlo y seguir registrando rollos en él?")) return;
+  }
+  lista.forEach(function(c) { c.seleccionado = false; });
+  if (existente) {
+    existente.totalRollos = total;
+    existente.abierto = true;
+    existente.seleccionado = true;
+    existente.cerrado = null;
+  } else {
+    lista.push({
+      id: window.appNuevoId(),
+      numero: numero,
+      totalRollos: total,
+      abierto: true,
+      seleccionado: true,
+      creado: new Date().toISOString(),
+      cerrado: null
+    });
+  }
+  window.appGuardarCertificados(lista);
+  window.appState.mostrandoNuevoCertificado = false;
+  window.appRenderCertificado();
+  document.getElementById("inCodigo").focus();
+};
+
+// Abre el apartado para un certificado nuevo SIN cerrar el anterior:
+// el anterior queda en el selector para volver a meterle rollos.
+window.appAgregarNuevoCertificado = function() {
+  window.appState.mostrandoNuevoCertificado = true;
+  document.getElementById("certNumero").value = "";
+  document.getElementById("certRollos").value = "";
+  window.appRenderCertificado();
+  document.getElementById("certNumero").focus();
+};
+
+window.appCancelarNuevoCertificado = function() {
+  window.appState.mostrandoNuevoCertificado = false;
+  window.appRenderCertificado();
+};
+
+// Cierre definitivo, solo cuando ya no se le meterán más rollos.
+window.appCerrarCertificadoActual = function() {
+  var cert = window.appCertificadoActivo();
+  if (!cert) return;
+  var meta = window.appMetaMuestreo(cert.totalRollos);
+  var llevadas = window.appConteoCertificado(cert);
+  var mensaje = llevadas < meta
+    ? "Al certificado " + cert.numero + " le faltan " + (meta - llevadas) + " de " + meta + " muestras del 30%. ¿Seguro que quieres cerrarlo definitivamente?"
+    : "¿Cerrar definitivamente el certificado " + cert.numero + "?";
+  if (!confirm(mensaje)) return;
+  var lista = window.appCargarCertificados();
+  lista.forEach(function(c) {
+    if (c.id === cert.id) { c.abierto = false; c.seleccionado = false; c.cerrado = new Date().toISOString(); }
+  });
+  // Si quedan otros abiertos, se selecciona el más reciente.
+  var abiertos = lista.filter(function(c) { return c.abierto; });
+  if (abiertos.length > 0) abiertos[abiertos.length - 1].seleccionado = true;
+  window.appGuardarCertificados(lista);
+  window.appState.mostrandoNuevoCertificado = false;
+  window.appRenderCertificado();
+};
+
+window.appCalcMuestreo = function() {
+  if (window.appCertificadoActivo() && !window.appState.mostrandoNuevoCertificado) return;
+  var total = parseInt(document.getElementById("certRollos").value, 10);
+  var preview = document.getElementById("infoMuestreoPreview");
+  if (!preview) return;
+  if (total && total > 0) {
+    preview.textContent = "Muestreo 30%: de este certificado tomarás " + window.appMetaMuestreo(total) + " rollos.";
+    preview.style.display = "block";
+  } else {
+    preview.style.display = "none";
+  }
+};
+
+window.appAlertaCorte = function() {
+  var box = document.getElementById("alertaCorte");
+  if (!box) return;
+  var gramajeEl = document.getElementById("inGramaje");
+  var gramaje = gramajeEl ? gramajeEl.value : "";
+  if (!gramaje) {
+    box.className = "alert-box alert-info";
+    box.textContent = "Selecciona el tipo de papel: las pruebas se aplican automáticamente según el papel.";
+    return;
+  }
+  var pruebas = window.appPruebasPapel(gramaje);
+  var llevaCobb = pruebas.some(function(pr) { return pr.id === "cobb"; });
+  var nombres = pruebas.map(function(pr) { return pr.nombre; }).join(", ");
+  if (llevaCobb) {
+    box.className = "alert-box alert-cobb";
+    box.textContent = "ATENCIÓN - CORTAR HOJA GRANDE: Debe alcanzar para 10x10 cm (Peso Base) + 12.5x12.5 cm (COBB). Pruebas de " + gramaje + ": " + nombres + ".";
+  } else {
+    box.className = "alert-box alert-info";
+    box.textContent = "Cortar muestra estándar para Peso Base (10 x 10 cm). COBB se pondrá N/A." +
+      (nombres ? " Pruebas de " + gramaje + ": " + nombres + "." : "");
+  }
+};
+
+// ===== Captura rápida, folio único y respaldo =====
+window.appMarcarVisual = function(campo, valor) {
+  document.getElementById(campo).value = valor;
+  var btnSi = document.getElementById(campo + "Si");
+  var btnNo = document.getElementById(campo + "No");
+  if (btnSi) btnSi.className = "seg-btn" + (valor === "SI" ? " activo-si" : "");
+  if (btnNo) btnNo.className = "seg-btn" + (valor === "NO" ? " activo-no" : "");
+};
+
+window.appResetVisual = function() {
+  ["inMateria", "inManchas", "inFsc"].forEach(function(campo) {
+    window.appMarcarVisual(campo, "SI");
+  });
+};
+
+// El folio nunca se repite en este equipo, aunque se borre la tabla.
+window.appSiguienteFolio = function() {
+  var clave = "inspeccionPapelFolioV1";
+  var actual = parseInt(localStorage.getItem(clave), 10);
+  if (!actual || actual < 1) {
+    actual = 0;
+    window.appCargarHistorico().concat(window.appState.registros).forEach(function(r) {
+      if (r.folio > actual) actual = r.folio;
+    });
+  }
+  actual++;
+  try { localStorage.setItem(clave, String(actual)); } catch (e) {}
+  return actual;
+};
+
+window.appDescargarRespaldo = function() {
+  if (!window.appEsAdmin()) return;
+  var respaldo = {
+    aplicacion: "InspeccionPapel",
+    version: 1,
+    generado: new Date().toISOString(),
+    usuarios: window.appCargarUsuarios(),
+    catalogos: window.appCargarCatalogos(),
+    certificados: window.appCargarCertificados(),
+    registros: window.appState.registros,
+    historico: window.appCargarHistorico(),
+    folio: parseInt(localStorage.getItem("inspeccionPapelFolioV1"), 10) || 0
+  };
+  var blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "Respaldo_Inspeccion_Papel_" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+window.appRestaurarRespaldo = function(input) {
+  if (!window.appEsAdmin()) return;
+  var archivo = input.files && input.files[0];
+  input.value = "";
+  if (!archivo) return;
+  var lector = new FileReader();
+  lector.onload = function() {
+    try {
+      var datos = JSON.parse(lector.result);
+      if (!datos || datos.aplicacion !== "InspeccionPapel" || !Array.isArray(datos.historico)) {
+        alert("Ese archivo no es un respaldo válido de esta aplicación.");
+        return;
+      }
+      if (!confirm("Restaurar el respaldo reemplazará usuarios, catálogos, certificados, registros e histórico de este equipo. ¿Continuar?")) return;
+      if (Array.isArray(datos.usuarios)) window.appGuardarUsuarios(datos.usuarios);
+      if (datos.catalogos) window.appGuardarCatalogos(datos.catalogos);
+      if (Array.isArray(datos.certificados)) window.appGuardarCertificados(datos.certificados);
+      window.appState.registros = Array.isArray(datos.registros) ? datos.registros : [];
+      window.appGuardarRegistros();
+      localStorage.setItem(APP_HISTORICO_KEY, JSON.stringify(datos.historico));
+      if (datos.folio) localStorage.setItem("inspeccionPapelFolioV1", String(datos.folio));
+      window.appRenderCatalogos();
+      window.appRender();
+      window.appRenderHistorico();
+      alert("Respaldo restaurado. Histórico: " + datos.historico.length + " registros.");
+    } catch (e) {
+      alert("No se pudo leer el respaldo. Revisa que sea el archivo correcto.");
+    }
+  };
+  lector.readAsText(archivo);
+};
+
+// ===== Tabla de muestras capturadas (para copiar a las papeletas) =====
+// Columnas: Fecha | Certificado | Folio | Código del Rollo | Tipo de Papel | Bobina | Peso del Rollo
+window.appFilasTablaMuestras = function() {
+  return window.appState.registros.slice().sort(function(a, b) {
+    var certA = a.certificado || "", certB = b.certificado || "";
+    if (certA !== certB) return certA < certB ? -1 : 1;
+    return a.folio - b.folio;
+  }).map(function(r) {
+    return [r.fecha, r.certificado || "S/N", r.folio, r.codigo, r.gramaje, r.ancho, r.pesoRollo];
+  });
+};
+
+window.appDescargarTablaMuestras = function() {
+  var filas = window.appFilasTablaMuestras();
+  if (filas.length === 0) { alert("No hay muestras capturadas para descargar."); return; }
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body><table border="1">';
+  html += "<tr><th>Fecha</th><th>Certificado</th><th>Folio</th><th>Código del Rollo</th><th>Tipo de Papel</th><th>Bobina (mm)</th><th>Peso del Rollo (Kg)</th></tr>";
+  filas.forEach(function(f) {
+    html += "<tr>" + f.map(function(v) { return "<td>" + window.appEscapar(v) + "</td>"; }).join("") + "</tr>";
+  });
+  html += "</table></body></html>";
+  var blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  var fecha = (window.appState.sesion && window.appState.sesion.fecha)
+    ? window.appState.sesion.fecha.replace(/\//g, "-") : new Date().toISOString().slice(0, 10);
+  a.download = "Tabla_Muestras_" + fecha + ".xls";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+window.appCopiarTablaMuestras = function() {
+  var filas = window.appFilasTablaMuestras();
+  if (filas.length === 0) { alert("No hay muestras capturadas para copiar."); return; }
+  var texto = filas.map(function(f) { return f.join("\t"); }).join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(function() {
+      alert("Tabla copiada. Pégala donde la necesites con Ctrl + V.");
+    }).catch(function() {
+      alert("Usa el botón Descargar Tabla (.xls).");
+    });
+  } else {
+    alert("Usa el botón Descargar Tabla (.xls).");
+  }
+};
+
+// ===== Inspección de tarimas =====
+var APP_TARIMAS_KEY = "inspeccionTarimasV1";
+var APP_TARIMAS_BORRADOR_KEY = "inspeccionTarimasBorradorV1";
+var APP_TARIMAS_UMBRAL_KEY = "inspeccionTarimasUmbralV1";
+var APP_MOTIVOS_TARIMAS = [
+  "Tarimas rotas",
+  "Tarimas con moho",
+  "Tarimas con manchas de grasa",
+  "Tarimas con polilla",
+  "Clavos expuestos",
+  "Tablas faltantes",
+  "Tablas sueltas o desprendidas",
+  "Tarimas mojadas / humedad",
+  "Suciedad o contaminación",
+  "Astillas o tablas levantadas",
+  "Estructura deformada o inestable",
+  "Daño en entradas de montacargas",
+  "Olor químico o a combustible",
+  "Insectos o plaga visible",
+  "Medidas no estándar / incompleta"
+];
+window.appFotosTarimas = [];
+window.appMotivosCantidades = APP_MOTIVOS_TARIMAS.map(function() { return 0; });
+window.appTarimasBorradorCargado = false;
+window.appTarimasGuardadaId = null;
+window.appTarimasGuardadaHash = "";
+
+window.appUmbralTarimas = function() {
+  var valor = parseFloat(localStorage.getItem(APP_TARIMAS_UMBRAL_KEY));
+  return (valor > 0 && valor <= 100) ? valor : 10;
+};
+
+window.appGuardarUmbralTarimas = function() {
+  if (!window.appEsAdmin()) return;
+  var valor = parseFloat(document.getElementById("tarUmbral").value);
+  if (!valor || valor < 1 || valor > 100) { alert("Escribe un porcentaje entre 1 y 100."); return; }
+  localStorage.setItem(APP_TARIMAS_UMBRAL_KEY, String(valor));
+  window.appActualizarTarimas();
+  alert("Alerta de rechazo guardada: más de " + valor + "% se marca en rojo.");
+};
+
+window.appRenderTarimas = function() {
+  var sesion = window.appState.sesion;
+  document.getElementById("tarimasSesion").textContent = sesion
+    ? "Fecha: " + sesion.fecha + " | Turno " + sesion.turno + " | Inspector: " + sesion.inspector
+    : "";
+  window.appRenderCatalogos();
+  if (!window.appTarimasBorradorCargado) {
+    window.appTarimasBorradorCargado = true;
+    try {
+      var borrador = JSON.parse(localStorage.getItem(APP_TARIMAS_BORRADOR_KEY) || "null");
+      if (borrador) {
+        document.getElementById("tarUnidad").value = borrador.unidad || "";
+        document.getElementById("tarTotal").value = borrador.total || "";
+        document.getElementById("tarDanadas").value = borrador.danadas || "";
+        if (Array.isArray(borrador.cantidades)) {
+          window.appMotivosCantidades = APP_MOTIVOS_TARIMAS.map(function(_, i) {
+            return parseInt(borrador.cantidades[i], 10) || 0;
+          });
+        }
+        var selProv = document.getElementById("tarProveedor");
+        var proveedores = window.appCargarCatalogos().proveedores;
+        if (borrador.proveedor && proveedores.indexOf(borrador.proveedor) !== -1) {
+          selProv.value = borrador.proveedor;
+        } else if (borrador.proveedor) {
+          selProv.value = "__OTRO__";
+          document.getElementById("tarProveedorOtro").value = borrador.proveedor;
+        }
+        window.appTarimasGuardadaId = borrador.guardadaId || null;
+        window.appTarimasGuardadaHash = borrador.guardadaHash || "";
+      }
+    } catch (e) {}
+  }
+  window.appRenderMotivosTarimas();
+  window.appActualizarTarimas();
+  window.appRenderTarimasGuardadas();
+};
+
+window.appRenderMotivosTarimas = function() {
+  document.getElementById("tarMotivos").innerHTML = APP_MOTIVOS_TARIMAS.map(function(motivo, i) {
+    var cantidad = window.appMotivosCantidades[i] || 0;
+    return "<div class='motivo" + (cantidad > 0 ? " activo" : "") + "'><span>" +
+      window.appEscapar(motivo) + "</span>" +
+      "<span class='motivo-stepper'>" +
+      "<button type='button' onclick='window.appCambiarMotivoTarimas(" + i + ",-1)'>−</button>" +
+      "<span class='motivo-cantidad'>" + cantidad + "</span>" +
+      "<button type='button' onclick='window.appCambiarMotivoTarimas(" + i + ",1)'>+</button>" +
+      "</span></div>";
+  }).join("");
+};
+
+window.appCambiarMotivoTarimas = function(indice, delta) {
+  var nueva = (window.appMotivosCantidades[indice] || 0) + delta;
+  window.appMotivosCantidades[indice] = Math.max(0, nueva);
+  window.appRenderMotivosTarimas();
+  window.appActualizarTarimas();
+};
+
+window.appCambiarConteo = function(campo, delta) {
+  var el = document.getElementById(campo);
+  var valor = (parseInt(el.value, 10) || 0) + delta;
+  el.value = Math.max(0, valor);
+  window.appActualizarTarimas();
+};
+
+window.appDatosTarimas = function() {
+  var total = parseInt(document.getElementById("tarTotal").value, 10);
+  var danadas = parseInt(document.getElementById("tarDanadas").value, 10);
+  if (isNaN(total) || total < 0) total = 0;
+  if (isNaN(danadas) || danadas < 0) danadas = 0;
+  var selProv = document.getElementById("tarProveedor").value;
+  var proveedor = selProv === "__OTRO__"
+    ? document.getElementById("tarProveedorOtro").value.trim().toUpperCase()
+    : selProv;
+  var motivos = [];
+  APP_MOTIVOS_TARIMAS.forEach(function(motivo, i) {
+    var cantidad = window.appMotivosCantidades[i] || 0;
+    if (cantidad > 0) motivos.push({ motivo: motivo, cantidad: cantidad });
+  });
+  return {
+    proveedor: proveedor,
+    unidad: document.getElementById("tarUnidad").value.trim(),
+    total: total,
+    danadas: danadas,
+    aceptadas: total - danadas,
+    motivos: motivos
+  };
+};
+
+window.appHashTarimas = function(d) {
+  return JSON.stringify([d.proveedor, d.unidad, d.total, d.danadas, d.motivos]);
+};
+
+window.appMensajeTarimas = function() {
+  var d = window.appDatosTarimas();
+  var sesion = window.appState.sesion || {};
+  var aceptadas = Math.max(0, d.aceptadas);
+  var pctAceptadas = d.total > 0 ? ((aceptadas / d.total) * 100).toFixed(1).replace(/\.0$/, "") : "0";
+  var pctRechazadasNum = d.total > 0 ? (d.danadas / d.total) * 100 : 0;
+  var pctRechazadas = pctRechazadasNum.toFixed(1).replace(/\.0$/, "");
+  var hora = new Date().toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+  var semaforo = d.danadas === 0 ? "🟢" : (pctRechazadasNum > window.appUmbralTarimas() ? "🔴" : "🟠");
+
+  var lineas = [
+    semaforo + " *INSPECCIÓN DE TARIMAS* " + semaforo,
+    "━━━━━━━━━━━━━━",
+    "📅 Fecha: " + (sesion.fecha || "") + "  🕐 " + hora,
+    "👷 Turno: " + (sesion.turno || "") + "  |  Inspector: " + (sesion.inspector || "")
+  ];
+  if (d.proveedor) lineas.push("🏭 Proveedor: " + d.proveedor);
+  if (d.unidad) lineas.push("🚛 Unidad / Folio: " + d.unidad);
+  lineas.push(
+    "━━━━━━━━━━━━━━",
+    "📦 Tarimas inspeccionadas: *" + d.total + "*",
+    "✅ Aceptadas (buen estado): *" + aceptadas + "* (" + pctAceptadas + "%)",
+    "❌ Rechazadas: *" + d.danadas + "* (" + pctRechazadas + "%)"
+  );
+  if (pctRechazadasNum > window.appUmbralTarimas() && d.danadas > 0) {
+    lineas.push("🚨 *Rechazo alto: pasa del " + window.appUmbralTarimas() + "%*");
+  }
+  if (d.danadas > 0) {
+    lineas.push("━━━━━━━━━━━━━━", "⚠️ *Motivos de rechazo:*");
+    if (d.motivos.length > 0) {
+      d.motivos.forEach(function(m) { lineas.push("❌ " + m.motivo + ": *" + m.cantidad + "*"); });
+    } else {
+      lineas.push("❌ Sin motivo seleccionado");
+    }
+  } else {
+    lineas.push("✅ Sin tarimas rechazadas. Todo en buen estado.");
+  }
+  if (window.appFotosTarimas.length > 0) {
+    lineas.push("📸 Fotos adjuntas: " + window.appFotosTarimas.length);
+  }
+  return lineas.join("\n");
+};
+
+window.appActualizarTarimas = function() {
+  var selProv = document.getElementById("tarProveedor");
+  var otro = document.getElementById("tarProveedorOtro");
+  if (selProv && otro) otro.style.display = selProv.value === "__OTRO__" ? "block" : "none";
+
+  var d = window.appDatosTarimas();
+  var resultado = document.getElementById("tarResultado");
+  var pctRechazo = d.total > 0 ? (d.danadas / d.total) * 100 : 0;
+  if (d.danadas > d.total) {
+    resultado.textContent = "Ojo: las dañadas no pueden ser más que las inspeccionadas.";
+    resultado.style.background = "#fef3c7"; resultado.style.borderColor = "#f59e0b"; resultado.style.color = "#92400e";
+  } else if (d.danadas > 0 && pctRechazo > window.appUmbralTarimas()) {
+    resultado.textContent = "🚨 Rechazo alto: " + d.danadas + " de " + d.total +
+      " (" + pctRechazo.toFixed(1).replace(/\.0$/, "") + "%). En buen estado: " + d.aceptadas;
+    resultado.style.background = "#fef2f2"; resultado.style.borderColor = "#dc2626"; resultado.style.color = "#991b1b";
+  } else {
+    resultado.textContent = "Tarimas en buen estado: " + d.aceptadas + " de " + d.total;
+    resultado.style.background = "#f0fdf4"; resultado.style.borderColor = "#16a34a"; resultado.style.color = "#14532d";
+  }
+  document.getElementById("tarMensaje").value = window.appMensajeTarimas();
+
+  // Borrador automático: si la app se cierra, la captura sigue aquí.
+  try {
+    localStorage.setItem(APP_TARIMAS_BORRADOR_KEY, JSON.stringify({
+      proveedor: d.proveedor, unidad: d.unidad, total: d.total, danadas: d.danadas,
+      cantidades: window.appMotivosCantidades,
+      guardadaId: window.appTarimasGuardadaId,
+      guardadaHash: window.appTarimasGuardadaHash
+    }));
+  } catch (e) {}
+};
+
+window.appValidarTarimas = function() {
+  var d = window.appDatosTarimas();
+  if (d.total <= 0) { alert("Anota cuántas tarimas se van a inspeccionar."); return null; }
+  if (d.danadas > d.total) { alert("Las tarimas dañadas no pueden ser más que las inspeccionadas."); return null; }
+  if (d.danadas > 0 && d.motivos.length === 0) {
+    alert("Marca con + al menos un motivo de rechazo.");
+    return null;
+  }
+  return d;
+};
+
+window.appAgregarFotosTarimas = function(input) {
+  var archivos = Array.from(input.files || []);
+  input.value = "";
+  for (var i = 0; i < archivos.length; i++) {
+    if (window.appFotosTarimas.length >= 5) {
+      alert("Máximo 5 fotografías por inspección.");
+      break;
+    }
+    window.appFotosTarimas.push(archivos[i]);
+  }
+  window.appRenderFotosTarimas();
+  window.appActualizarTarimas();
+};
+
+window.appQuitarFotoTarimas = function(indice) {
+  window.appFotosTarimas.splice(indice, 1);
+  window.appRenderFotosTarimas();
+  window.appActualizarTarimas();
+};
+
+window.appRenderFotosTarimas = function() {
+  document.getElementById("tarFotosConteo").textContent =
+    window.appFotosTarimas.length + " de 5 fotos";
+  document.getElementById("tarFotosPreview").innerHTML =
+    window.appFotosTarimas.map(function(foto, i) {
+      return "<div class='foto-item'><img src='" + URL.createObjectURL(foto) +
+        "' alt='Foto " + (i + 1) + "'><button type='button' onclick='window.appQuitarFotoTarimas(" +
+        i + ")'>×</button></div>";
+    }).join("");
+};
+
+window.appCargarTarimasGuardadas = function() {
+  try {
+    var raw = localStorage.getItem(APP_TARIMAS_KEY);
+    var lista = raw ? JSON.parse(raw) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch (e) { return []; }
+};
+
+// Guarda sin duplicar si la misma captura se envía dos veces.
+window.appGuardarTarimasInterno = function(d) {
+  var hash = window.appHashTarimas(d);
+  if (window.appTarimasGuardadaId && window.appTarimasGuardadaHash === hash) {
+    return window.appTarimasGuardadaId;
+  }
+  var sesion = window.appState.sesion || {};
+  var lista = window.appCargarTarimasGuardadas();
+  var registro = {
+    id: window.appNuevoId(),
+    fecha: sesion.fecha || "",
+    turno: sesion.turno || "",
+    inspector: sesion.inspector || "",
+    proveedor: d.proveedor,
+    unidad: d.unidad,
+    total: d.total,
+    danadas: d.danadas,
+    aceptadas: d.aceptadas,
+    motivos: d.motivos,
+    actualizado: Date.now(),
+    creado: new Date().toISOString()
+  };
+  lista.push(registro);
+  try { localStorage.setItem(APP_TARIMAS_KEY, JSON.stringify(lista)); } catch (e) {}
+  window.appTarimasGuardadaId = registro.id;
+  window.appTarimasGuardadaHash = hash;
+  window.appActualizarTarimas();
+  window.appRenderTarimasGuardadas();
+  return registro.id;
+};
+
+window.appEnviarWhatsAppTarimas = async function() {
+  var d = window.appValidarTarimas();
+  if (!d) return;
+  window.appGuardarTarimasInterno(d); // guardar y enviar en un solo paso
+  var mensaje = window.appMensajeTarimas();
+  var fotos = window.appFotosTarimas;
+
+  if (fotos.length > 0 && navigator.canShare && navigator.share) {
+    var archivos = fotos.map(function(foto, i) {
+      var extension = (foto.name && foto.name.indexOf(".") !== -1)
+        ? foto.name.slice(foto.name.lastIndexOf(".")) : ".jpg";
+      return new File([foto], "tarimas_" + (i + 1) + extension, { type: foto.type || "image/jpeg" });
+    });
+    if (navigator.canShare({ files: archivos })) {
+      try {
+        await navigator.share({ text: mensaje, files: archivos });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank");
+  if (fotos.length > 0) {
+    alert("Se abrió WhatsApp con el mensaje. Adjunta las " + fotos.length + " fotos desde tu galería antes de enviar.");
+  }
+};
+
+window.appCopiarMensajeTarimas = function() {
+  if (!window.appValidarTarimas()) return;
+  var mensaje = window.appMensajeTarimas();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(mensaje).then(function() {
+      alert("Mensaje copiado. Pégalo en el grupo de WhatsApp.");
+    }).catch(function() { alert("No se pudo copiar. Selecciona el texto del mensaje y cópialo a mano."); });
+  } else {
+    alert("Selecciona el texto del mensaje y cópialo a mano.");
+  }
+};
+
+window.appGuardarTarimas = function() {
+  var d = window.appValidarTarimas();
+  if (!d) return;
+  window.appGuardarTarimasInterno(d);
+  alert("Inspección de tarimas guardada en este equipo.");
+};
+
+window.appMotivosTextoTarimas = function(registro) {
+  if (!registro.motivos) return "";
+  return registro.motivos.map(function(m) {
+    return typeof m === "string" ? m : m.motivo + ": " + m.cantidad;
+  }).join(", ");
+};
+
+window.appRenderTarimasGuardadas = function() {
+  var cont = document.getElementById("tarGuardadas");
+  if (!cont) return;
+  var lista = window.appCargarTarimasGuardadas().slice().reverse().slice(0, 10);
+  if (lista.length === 0) {
+    cont.innerHTML = "<p class='nota'>Todavía no hay inspecciones guardadas.</p>";
+    return;
+  }
+  cont.innerHTML = lista.map(function(r) {
+    return "<div class='sample-item " + (r.danadas > 0 ? "pending" : "done") + "'>" +
+      "<div><strong>" + window.appEscapar(r.fecha) + "</strong> | Turno " + window.appEscapar(r.turno) +
+      " | " + window.appEscapar(r.inspector) +
+      (r.proveedor ? " | " + window.appEscapar(r.proveedor) : "") +
+      "<br>Inspeccionadas: " + r.total + " | Rechazadas: " + r.danadas +
+      " | Buen estado: " + r.aceptadas +
+      (r.motivos && r.motivos.length ? "<br>Motivos: " + window.appEscapar(window.appMotivosTextoTarimas(r)) : "") +
+      "</div></div>";
+  }).join("");
+};
+
+window.appLimpiarTarimas = function() {
+  ["tarUnidad", "tarTotal", "tarDanadas", "tarProveedorOtro"].forEach(function(id) {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("tarProveedor").value = "";
+  window.appMotivosCantidades = APP_MOTIVOS_TARIMAS.map(function() { return 0; });
+  window.appFotosTarimas = [];
+  window.appTarimasGuardadaId = null;
+  window.appTarimasGuardadaHash = "";
+  try { localStorage.removeItem(APP_TARIMAS_BORRADOR_KEY); } catch (e) {}
+  window.appRenderMotivosTarimas();
+  window.appRenderFotosTarimas();
+  window.appActualizarTarimas();
+};
+
+// ===== Historial de tarimas (administrador) =====
+window.appFiltrarTarimas = function() {
+  var busqueda = window.appNormalizarTexto((document.getElementById("histTarBusqueda") || {}).value || "");
+  return window.appCargarTarimasGuardadas().filter(function(r) {
+    if (!busqueda) return true;
+    var texto = window.appNormalizarTexto([r.fecha, r.turno, r.inspector, r.proveedor, r.unidad].join(" "));
+    return texto.indexOf(busqueda) !== -1;
+  }).slice().reverse();
+};
+
+window.appRenderHistorialTarimas = function() {
+  if (!window.appEsAdmin()) return;
+  var umbralEl = document.getElementById("tarUmbral");
+  if (umbralEl && !umbralEl.value) umbralEl.value = window.appUmbralTarimas();
+  var lista = window.appFiltrarTarimas();
+
+  var totalTarimas = 0, totalRechazadas = 0;
+  var porProveedor = {}, porMotivo = {};
+  lista.forEach(function(r) {
+    totalTarimas += r.total || 0;
+    totalRechazadas += r.danadas || 0;
+    var prov = r.proveedor || "Sin proveedor";
+    if (!porProveedor[prov]) porProveedor[prov] = { total: 0, rechazadas: 0 };
+    porProveedor[prov].total += r.total || 0;
+    porProveedor[prov].rechazadas += r.danadas || 0;
+    (r.motivos || []).forEach(function(m) {
+      var nombre = typeof m === "string" ? m : m.motivo;
+      var cantidad = typeof m === "string" ? 1 : (m.cantidad || 0);
+      porMotivo[nombre] = (porMotivo[nombre] || 0) + cantidad;
+    });
+  });
+  var pctGlobal = totalTarimas > 0 ? ((totalRechazadas / totalTarimas) * 100).toFixed(1).replace(/\.0$/, "") : "0";
+  var proveedores = Object.keys(porProveedor).sort(function(a, b) {
+    var pa = porProveedor[a].total ? porProveedor[a].rechazadas / porProveedor[a].total : 0;
+    var pb = porProveedor[b].total ? porProveedor[b].rechazadas / porProveedor[b].total : 0;
+    return pb - pa;
+  });
+  var motivos = Object.keys(porMotivo).sort(function(a, b) { return porMotivo[b] - porMotivo[a]; });
+
+  document.getElementById("histTarResumen").innerHTML =
+    "<strong>" + lista.length + " inspecciones</strong> | " + totalTarimas + " tarimas | " +
+    totalRechazadas + " rechazadas (" + pctGlobal + "%)" +
+    (proveedores.length ? "<br><strong>Rechazo por proveedor:</strong> " + proveedores.map(function(p) {
+      var datos = porProveedor[p];
+      var pct = datos.total ? ((datos.rechazadas / datos.total) * 100).toFixed(1).replace(/\.0$/, "") : "0";
+      return window.appEscapar(p) + " " + pct + "% (" + datos.rechazadas + "/" + datos.total + ")";
+    }).join(" · ") : "") +
+    (motivos.length ? "<br><strong>Motivos más frecuentes:</strong> " + motivos.slice(0, 5).map(function(m) {
+      return window.appEscapar(m) + ": " + porMotivo[m];
+    }).join(" · ") : "");
+
+  document.getElementById("histTarLista").innerHTML = lista.length === 0
+    ? "<p class='nota'>No hay inspecciones de tarimas con esos criterios.</p>"
+    : lista.map(function(r) {
+        var pct = r.total ? ((r.danadas / r.total) * 100).toFixed(1).replace(/\.0$/, "") : "0";
+        return "<div class='sample-item " + (r.danadas > 0 ? "pending" : "done") + "'><div>" +
+          "<strong>" + window.appEscapar(r.fecha) + "</strong> | Turno " + window.appEscapar(r.turno) +
+          " | " + window.appEscapar(r.inspector) +
+          (r.proveedor ? " | " + window.appEscapar(r.proveedor) : "") +
+          (r.unidad ? " | " + window.appEscapar(r.unidad) : "") +
+          "<br>Inspeccionadas: " + r.total + " | ❌ Rechazadas: " + r.danadas + " (" + pct + "%)" +
+          " | ✅ Buen estado: " + r.aceptadas +
+          (r.motivos && r.motivos.length ? "<br>Motivos: " + window.appEscapar(window.appMotivosTextoTarimas(r)) : "") +
+          "</div></div>";
+      }).join("");
+};
+
+window.appDescargarExcelTarimas = function() {
+  if (!window.appEsAdmin()) return;
+  var lista = window.appFiltrarTarimas();
+  if (lista.length === 0) { alert("No hay inspecciones de tarimas para descargar."); return; }
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body><table border="1">';
+  html += "<tr><th>Fecha</th><th>Turno</th><th>Inspector</th><th>Proveedor</th><th>Unidad / Folio</th><th>Inspeccionadas</th><th>Rechazadas</th><th>Aceptadas</th><th>% Rechazo</th><th>Motivos</th></tr>";
+  lista.forEach(function(r) {
+    var pct = r.total ? ((r.danadas / r.total) * 100).toFixed(1) : "0";
+    html += "<tr>" + [r.fecha, r.turno, r.inspector, r.proveedor || "", r.unidad || "",
+      r.total, r.danadas, r.aceptadas, pct + "%", window.appMotivosTextoTarimas(r)]
+      .map(function(v) { return "<td>" + window.appEscapar(v) + "</td>"; }).join("") + "</tr>";
+  });
+  html += "</table></body></html>";
+  var blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "Historial_Tarimas.xls";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+window.appAgregarProveedor = function() {
+  if (!window.appEsAdmin()) { alert("Solo el administrador puede dar de alta proveedores."); return; }
+  var valor = document.getElementById("nuevoProveedor").value.trim().toUpperCase();
+  if (!valor) { alert("Escribe el nombre del proveedor."); return; }
+  var catalogos = window.appCargarCatalogos();
+  if (catalogos.proveedores.indexOf(valor) !== -1) { alert("Ese proveedor ya está en la lista."); return; }
+  catalogos.proveedores.push(valor);
+  catalogos.proveedores.sort();
+  window.appGuardarCatalogos(catalogos);
+  document.getElementById("nuevoProveedor").value = "";
+  window.appRenderCatalogos();
+};
+
+window.appEliminarProveedor = function(indice) {
+  if (!window.appEsAdmin()) return;
+  var catalogos = window.appCargarCatalogos();
+  var valor = catalogos.proveedores[indice];
+  if (valor === undefined) return;
+  if (!confirm("¿Eliminar el proveedor " + valor + " de la lista?")) return;
+  catalogos.proveedores.splice(indice, 1);
+  window.appGuardarCatalogos(catalogos);
+  window.appRenderCatalogos();
+};
+
+// ===== Pruebas de laboratorio configurables =====
+window.appGuardarPrueba = function() {
+  if (!window.appEsAdmin()) { alert("Solo el administrador puede configurar pruebas."); return; }
+  var nombre = document.getElementById("pruebaNombre").value.trim();
+  var unidad = document.getElementById("pruebaUnidad").value.trim();
+  var editId = document.getElementById("pruebaEditId").value;
+  if (!nombre) { alert("Escribe el nombre de la prueba."); return; }
+  if (!unidad) { alert("Escribe la unidad de medida de la prueba."); return; }
+  var catalogos = window.appCargarCatalogos();
+  var duplicada = catalogos.pruebas.some(function(pr) {
+    return pr.id !== editId && pr.nombre.toLowerCase() === nombre.toLowerCase();
+  });
+  if (duplicada) { alert("Ya existe una prueba con ese nombre."); return; }
+
+  if (editId) {
+    catalogos.pruebas.forEach(function(pr) {
+      if (pr.id === editId) { pr.nombre = nombre; pr.unidad = unidad; }
+    });
+    catalogos.papeles.forEach(function(papel) {
+      (papel.pruebas || []).forEach(function(pr) {
+        if (pr.id === editId) { pr.nombre = nombre; pr.unidad = unidad; }
+      });
+    });
+  } else {
+    catalogos.pruebas.push({
+      id: "prueba-" + window.appNuevoId(),
+      nombre: nombre, unidad: unidad, activa: true
+    });
+  }
+  window.appGuardarCatalogos(catalogos);
+  document.getElementById("pruebaNombre").value = "";
+  document.getElementById("pruebaUnidad").value = "";
+  document.getElementById("pruebaEditId").value = "";
+  document.getElementById("btnGuardarPrueba").textContent = "Agregar Prueba";
+  window.appRenderCatalogos();
+};
+
+window.appEditarPrueba = function(id) {
+  var prueba = window.appCargarCatalogos().pruebas.filter(function(pr) { return pr.id === id; })[0];
+  if (!prueba) return;
+  document.getElementById("pruebaNombre").value = prueba.nombre;
+  document.getElementById("pruebaUnidad").value = prueba.unidad || "";
+  document.getElementById("pruebaEditId").value = prueba.id;
+  document.getElementById("btnGuardarPrueba").textContent = "Guardar Cambios de la Prueba";
+  document.getElementById("pruebaNombre").focus();
+};
+
+window.appTogglePrueba = function(id) {
+  if (!window.appEsAdmin()) return;
+  var catalogos = window.appCargarCatalogos();
+  catalogos.pruebas.forEach(function(pr) { if (pr.id === id) pr.activa = !pr.activa; });
+  window.appGuardarCatalogos(catalogos);
+  window.appRenderCatalogos();
+};
+
+window.appEliminarPrueba = function(id) {
+  if (!window.appEsAdmin()) return;
+  var catalogos = window.appCargarCatalogos();
+  var prueba = catalogos.pruebas.filter(function(pr) { return pr.id === id; })[0];
+  if (!prueba) return;
+  if (!confirm("¿Eliminar la prueba " + prueba.nombre + "? Los registros ya capturados conservan su resultado.")) return;
+  catalogos.pruebas = catalogos.pruebas.filter(function(pr) { return pr.id !== id; });
+  catalogos.papeles.forEach(function(papel) {
+    papel.pruebas = (papel.pruebas || []).filter(function(pr) { return pr.id !== id; });
+  });
+  window.appGuardarCatalogos(catalogos);
+  window.appRenderCatalogos();
+};
+
+// Pruebas de un certificado, incluyendo certificados viejos (PB / PB+COBB).
+window.appPruebasDeCertificado = function(cert) {
+  if (cert && Array.isArray(cert.pruebasLista) && cert.pruebasLista.length > 0) {
+    return cert.pruebasLista;
+  }
+  var catalogo = window.appCargarCatalogos().pruebas;
+  var ids = cert && cert.pruebas === "PB_COBB" ? ["peso-base", "cobb"] : ["peso-base"];
+  return catalogo.filter(function(pr) { return ids.indexOf(pr.id) !== -1; })
+    .map(function(pr) {
+      return { id: pr.id, nombre: pr.nombre, unidad: pr.unidad, min: "", max: "" };
+    });
+};
+
+// Compara un resultado contra sus parámetros. No bloquea: solo avisa.
+window.appEvaluarPrueba = function(prueba, valor, gramaje) {
+  var num = parseFloat(valor);
+  if (valor === "" || valor == null || isNaN(num)) return { ok: null, texto: "" };
+  var min = prueba.min === "" || prueba.min == null ? null : parseFloat(prueba.min);
+  var max = prueba.max === "" || prueba.max == null ? null : parseFloat(prueba.max);
+  if (min !== null && num < min) return { ok: false, texto: "❌ Fuera de parámetro (mín " + min + " " + (prueba.unidad || "") + ")" };
+  if (max !== null && num > max) return { ok: false, texto: "❌ Fuera de parámetro (máx " + max + " " + (prueba.unidad || "") + ")" };
+  if (min !== null || max !== null) return { ok: true, texto: "✅ Dentro de parámetro" };
+  if (prueba.id === "peso-base") {
+    var nominal = parseInt(String(gramaje || "").replace(/\D/g, ""), 10);
+    if (nominal && Math.abs(num - nominal) / nominal > 0.20) {
+      return { ok: false, texto: "❌ Muy lejos del gramaje nominal " + nominal };
+    }
+    if (nominal) return { ok: true, texto: "✅ Cerca del gramaje nominal " + nominal };
+  }
+  return { ok: null, texto: "Sin parámetros para comparar" };
+};
+
+window.appResumenPruebas = function(registro, soloOtras) {
+  var pruebas = registro.pruebas || [];
+  var resultados = registro.resultados || {};
+  var partes = [];
+  pruebas.forEach(function(pr) {
+    if (soloOtras && (pr.id === "peso-base" || pr.id === "cobb")) return;
+    var valor = resultados[pr.id];
+    if (valor === undefined || valor === "") {
+      if (pr.id === "peso-base") valor = registro.pesoBase;
+      if (pr.id === "cobb") valor = registro.cobb;
+    }
+    if (valor === undefined || valor === "" || valor === "N/A") return;
+    var evaluacion = window.appEvaluarPrueba(pr, valor, registro.gramaje);
+    partes.push(pr.nombre + ": " + valor + (pr.unidad ? " " + pr.unidad : "") +
+      (evaluacion.ok === true ? " ✅" : evaluacion.ok === false ? " ❌" : ""));
+  });
+  return partes.join(" · ");
+};
+
+window.appTab = function(num) {
+  for (var i = 1; i <= 3; i++) {
+    document.getElementById("view" + i).style.display = (i === num) ? "block" : "none";
+    var btn = document.getElementById("tabBtn" + i);
+    if (i === num) {
+      btn.classList.add("active");
+    } else {
+      btn.classList.remove("active");
+    }
+  }
+};
+
+window.appRepetirAnterior = function() {
+  if (!window.appState.ultimoGramaje && !window.appState.ultimoAncho) {
+    alert("Aún no has registrado un rollo previo.");
+    return;
+  }
+  document.getElementById("inGramaje").value = window.appState.ultimoGramaje;
+  document.getElementById("inAncho").value = window.appState.ultimoAncho;
+};
+
+window.appGuardarMuestra = function() {
+  var codigo = document.getElementById("inCodigo").value.trim();
+  var gramaje = document.getElementById("inGramaje").value.trim().toUpperCase();
+  var ancho = document.getElementById("inAncho").value.trim();
+  var peso = document.getElementById("inPeso").value.trim();
+  var cert = window.appCertificadoActivo();
+  if (!cert) { alert("Primero abre un certificado para registrar rollos."); return; }
+  var pruebasMuestra = window.appPruebasPapel(gramaje);
+  var reqCobb = pruebasMuestra.some(function(pr) { return pr.id === "cobb"; });
+
+  if (!codigo || !gramaje || !ancho || !peso) {
+    alert("Completa Código, Gramaje, Ancho y Peso del rollo.");
+    return;
+  }
+  if (pruebasMuestra.length === 0) {
+    alert("El papel " + gramaje + " no tiene pruebas configuradas. El administrador debe editarlo en Catálogos y seleccionar sus pruebas con parámetros.");
+    return;
+  }
+  var pesoNum = parseFloat(peso);
+  if (!pesoNum || pesoNum <= 0) { alert("El peso del rollo debe ser mayor a cero."); return; }
+  if (pesoNum > 10000 && !confirm("El peso " + peso + " kg se ve muy alto para un rollo. ¿Seguro que está bien?")) return;
+
+  var duplicado = null;
+  var historicoPrevio = window.appCargarHistorico();
+  for (var d = 0; d < historicoPrevio.length; d++) {
+    if (historicoPrevio[d].codigo === codigo) { duplicado = historicoPrevio[d]; break; }
+  }
+  if (duplicado && !confirm("Ojo: el código " + codigo + " ya fue registrado" +
+      (duplicado.certificado ? " en el certificado " + duplicado.certificado : "") +
+      " el " + duplicado.fecha + " por " + duplicado.inspector + ". ¿Quieres registrarlo otra vez?")) return;
+
+  var folio = window.appSiguienteFolio();
+  var s = window.appState.sesion;
+  window.appState.registros.push({
+    id: window.appNuevoId(),
+    folio: folio,
+    fecha: s.fecha,
+    turno: s.turno,
+    inspector: s.inspector,
+    certificado: cert.numero,
+    certId: cert.id,
+    gramaje: gramaje,
+    pesoBase: "",
+    codigo: codigo,
+    ancho: ancho,
+    pesoRollo: peso,
+    requiereCobb: reqCobb,
+    pruebas: pruebasMuestra,
+    resultados: {},
+    cobb: reqCobb ? "" : "N/A",
+    materia: document.getElementById("inMateria").value,
+    manchas: document.getElementById("inManchas").value,
+    fsc: document.getElementById("inFsc").value,
+    completado: false
+  });
+
+  window.appGuardarRegistros();
+  window.appArchivarEnHistorico(window.appState.registros[window.appState.registros.length - 1]);
+  window.appState.ultimoGramaje = gramaje;
+  window.appState.ultimoAncho = ancho;
+  window.appRenderCertificado();
+
+  document.getElementById("inCodigo").value = "";
+  document.getElementById("inPeso").value = "";
+  window.appResetVisual();
+  // Gramaje y ancho se quedan fijos para el siguiente rollo del certificado.
+  var banner = document.getElementById("ultimoFolio");
+  banner.textContent = "Muestra guardada. Anota el folio #" + folio + " en tu hoja.";
+  banner.style.display = "block";
+  if (navigator.vibrate) navigator.vibrate(80);
+  window.appRender();
+  document.getElementById("inCodigo").focus();
+};
+
+window.appRender = function() {
+  window.appRenderCertificado();
+  var regs = window.appState.registros;
+  var pend = 0;
+  for (var i = 0; i < regs.length; i++) {
+    if (!regs[i].completado) pend++;
+  }
+  document.getElementById("pendingCount").textContent = pend;
+  document.getElementById("totalCount").textContent = regs.length;
+
+  var listaLab = document.getElementById("listaLaboratorio");
+  var busquedaLab = window.appNormalizarTexto((document.getElementById("labBusqueda") || {}).value || "");
+  var regsLab = regs.filter(function(r) {
+    if (!busquedaLab) return true;
+    var texto = window.appNormalizarTexto([r.folio, r.codigo, r.certificado, r.gramaje, r.inspector].join(" "));
+    return texto.indexOf(busquedaLab) !== -1;
+  }).slice().sort(function(a, b) {
+    if (a.completado !== b.completado) return a.completado ? 1 : -1;
+    return a.folio - b.folio;
+  });
+  if (regsLab.length === 0) {
+    listaLab.innerHTML = "<p>" + (regs.length === 0 ? "No hay muestras registradas todavía." : "Ninguna muestra coincide con la búsqueda.") + "</p>";
+  } else {
+    var htmlLab = "";
+    var grupoActual = null;
+    regsLab.forEach(function(r) {
+      var grupo = r.certificado || "Sin certificado";
+      if (grupo !== grupoActual) {
+        grupoActual = grupo;
+        htmlLab += "<div class='lab-grupo'>Certificado " + window.appEscapar(grupo) + "</div>";
+      }
+      var cls = r.completado ? "done" : "pending";
+      var bCls = r.completado ? "btn-outline" : "btn-warning";
+      var bTxt = r.completado ? "Editar" : "Capturar Pruebas";
+      var pruebasR = window.appPruebasMuestra(r);
+      var pTxt = pruebasR.map(function(pr) { return pr.nombre; }).join(" + ");
+      var resumenR = window.appResumenPruebas(r, false);
+      htmlLab += "<div class='sample-item " + cls + "'>" +
+        "<div><span class='folio-badge'>#" + r.folio + "</span> <strong>" + window.appEscapar(r.gramaje) + "</strong> | Rollo: " + window.appEscapar(r.codigo) + " | " + window.appEscapar(pTxt) +
+        (resumenR ? "<br><small>" + window.appEscapar(resumenR) + "</small>" : "") + "</div>" +
+        "<button type='button' class='btn " + bCls + " btn-sm' onclick='window.appAbrirLab(" + r.id + ")'>" + bTxt + "</button>" +
+      "</div>";
+    });
+    listaLab.innerHTML = htmlLab;
+  }
+
+  var tbody = document.getElementById("tablaBody");
+  var htmlTab = "";
+  for (var k = 0; k < regs.length; k++) {
+    var item = regs[k];
+    htmlTab += "<tr>" +
+      "<td>" + (item.certificado || "S/N") + "</td>" +
+      "<td>" + item.fecha + "</td>" +
+      "<td>" + item.turno + "</td>" +
+      "<td>" + item.inspector + "</td>" +
+      "<td>" + item.gramaje + "</td>" +
+      "<td>" + (item.pesoBase || "Pendiente") + "</td>" +
+      "<td>" + item.codigo + "</td>" +
+      "<td>" + item.ancho + "</td>" +
+      "<td>" + item.pesoRollo + "</td>" +
+      "<td>" + (item.cobb || "Pendiente") + "</td>" +
+      "<td>" + item.materia + "</td>" +
+      "<td>" + item.manchas + "</td>" +
+      "<td>" + item.fsc + "</td>" +
+      "<td><button type='button' class='btn btn-danger btn-sm' onclick='window.appBorrarFila(" + k + ")'>X</button></td>" +
+    "</tr>";
+  }
+  tbody.innerHTML = htmlTab;
+};
+
+window.appPruebasMuestra = function(r) {
+  var delPapel = window.appPruebasPapel(r.gramaje);
+  if (delPapel.length > 0) return delPapel;
+  if (r.pruebas && r.pruebas.length > 0) return r.pruebas;
+  var catalogo = window.appCargarCatalogos().pruebas;
+  var ids = r.requiereCobb ? ["peso-base", "cobb"] : ["peso-base"];
+  return catalogo.filter(function(pr) { return ids.indexOf(pr.id) !== -1; })
+    .map(function(pr) {
+      return { id: pr.id, nombre: pr.nombre, unidad: pr.unidad, min: "", max: "" };
+    });
+};
+
+window.appAbrirLab = function(id) {
+  var regs = window.appState.registros;
+  var r = null;
+  for (var i = 0; i < regs.length; i++) {
+    if (regs[i].id === id) { r = regs[i]; break; }
+  }
+  if (!r) return;
+  // Solo las pruebas que hoy lleva este papel: si no lleva COBB,
+  // no aparece su cuadro ni se pide para guardar.
+  r.pruebas = window.appPruebasMuestra(r);
+  if (!r.resultados) r.resultados = {};
+
+  document.getElementById("editSampleId").value = r.id;
+  document.getElementById("modalLabTitle").textContent = "Resultados Muestra #" + r.folio;
+  document.getElementById("modalLabDesc").textContent =
+    "Papel: " + r.gramaje + " | Rollo: " + r.codigo +
+    (r.certificado ? " | Cert. " + r.certificado : "");
+
+  document.getElementById("labPruebasDinamicas").innerHTML = r.pruebas.map(function(pr) {
+    var valor = r.resultados[pr.id];
+    if (valor === undefined || valor === "") {
+      if (pr.id === "peso-base") valor = r.pesoBase || "";
+      if (pr.id === "cobb") valor = (r.cobb && r.cobb !== "N/A") ? r.cobb : "";
+    }
+    var rango = (pr.min !== "" && pr.min != null ? "mín " + pr.min : "") +
+      (pr.min !== "" && pr.min != null && pr.max !== "" && pr.max != null ? " · " : "") +
+      (pr.max !== "" && pr.max != null ? "máx " + pr.max : "");
+    return "<div style='margin-bottom:14px;'>" +
+      "<label>" + window.appEscapar(pr.nombre) + (pr.unidad ? " (" + window.appEscapar(pr.unidad) + ")" : "") +
+      (rango ? " — Parámetro: " + window.appEscapar(rango) + " " + window.appEscapar(pr.unidad || "") : "") + "</label>" +
+      "<input type='number' step='any' inputmode='decimal' class='lab-prueba' data-prueba-id='" + pr.id +
+      "' value='" + window.appEscapar(valor) + "' placeholder='Resultado' oninput='window.appEvaluarCampoLab(this)'>" +
+      "<div class='lab-estado nota' style='margin-top:4px; font-weight:bold;'></div></div>";
+  }).join("");
+  document.querySelectorAll(".lab-prueba").forEach(function(campo) {
+    window.appEvaluarCampoLab(campo);
+  });
+  document.getElementById("modalLab").style.display = "flex";
+};
+
+window.appEvaluarCampoLab = function(campo) {
+  var id = parseInt(document.getElementById("editSampleId").value, 10);
+  var r = window.appState.registros.filter(function(x) { return x.id === id; })[0];
+  if (!r) return;
+  var prueba = (r.pruebas || []).filter(function(pr) { return pr.id === campo.dataset.pruebaId; })[0];
+  if (!prueba) return;
+  var evaluacion = window.appEvaluarPrueba(prueba, campo.value.trim(), r.gramaje);
+  var estado = campo.parentElement.querySelector(".lab-estado");
+  if (estado) {
+    estado.textContent = evaluacion.texto;
+    estado.style.color = evaluacion.ok === false ? "#dc2626" : evaluacion.ok === true ? "#16a34a" : "#64748b";
+  }
+  campo.style.borderColor = evaluacion.ok === false ? "#dc2626" : evaluacion.ok === true ? "#16a34a" : "#94a3b8";
+};
+
+window.appCerrarModal = function() {
+  document.getElementById("modalLab").style.display = "none";
+};
+
+window.appGuardarLab = function(siguiente) {
+  var id = parseInt(document.getElementById("editSampleId").value, 10);
+  var regs = window.appState.registros;
+  var r = null;
+  for (var i = 0; i < regs.length; i++) {
+    if (regs[i].id === id) { r = regs[i]; break; }
+  }
+  if (!r) return;
+  if (!r.resultados) r.resultados = {};
+  r.pruebas = window.appPruebasMuestra(r);
+
+  var campos = document.querySelectorAll(".lab-prueba");
+  var fuera = [];
+  for (var c = 0; c < campos.length; c++) {
+    var campo = campos[c];
+    var prueba = (r.pruebas || []).filter(function(pr) { return pr.id === campo.dataset.pruebaId; })[0];
+    var valor = campo.value.trim();
+    if (!prueba) continue;
+    if (valor === "" || isNaN(parseFloat(valor))) {
+      alert("Ingresa el resultado de " + prueba.nombre + ".");
+      campo.focus();
+      return;
+    }
+    r.resultados[prueba.id] = valor;
+    var evaluacion = window.appEvaluarPrueba(prueba, valor, r.gramaje);
+    if (evaluacion.ok === false) {
+      fuera.push(prueba.nombre + ": " + valor + (prueba.unidad ? " " + prueba.unidad : "") +
+        " — " + evaluacion.texto.replace("❌ ", ""));
+    }
+  }
+  // Alerta si algo quedó fuera de parámetro, pero sí permite guardar.
+  if (fuera.length > 0 &&
+      !confirm("⚠️ Fuera de parámetro:\n• " + fuera.join("\n• ") +
+        "\n\n¿Guardar de todos modos?")) return;
+
+  // Quita resultados de pruebas que este papel ya no lleva (ej. COBB).
+  Object.keys(r.resultados).forEach(function(idPrueba) {
+    if (!r.pruebas.some(function(pr) { return pr.id === idPrueba; })) {
+      delete r.resultados[idPrueba];
+    }
+  });
+  // Compatibilidad con las columnas Peso Base y COBB de siempre.
+  if (r.resultados["peso-base"] !== undefined) r.pesoBase = r.resultados["peso-base"];
+  r.cobb = r.resultados["cobb"] !== undefined ? r.resultados["cobb"] : "N/A";
+  r.completado = true;
+  window.appGuardarRegistros();
+  window.appArchivarEnHistorico(r);
+  window.appRender();
+
+  if (siguiente) {
+    var pendientes = regs.filter(function(x) { return !x.completado; })
+      .sort(function(a, b) { return a.folio - b.folio; });
+    if (pendientes.length > 0) {
+      window.appAbrirLab(pendientes[0].id);
+      return;
+    }
+    alert("Listo: ya no quedan muestras pendientes de laboratorio.");
+  }
+  window.appCerrarModal();
+};
+
+window.appBorrarFila = function(idx) {
+  if (confirm("¿Eliminar este registro?")) {
+    window.appState.registros.splice(idx, 1);
+    window.appGuardarRegistros();
+    window.appRender();
+  }
+};
+
+window.appBorrarTodo = function() {
+  if (confirm("¿Borrar todos los registros?")) {
+    window.appState.registros = [];
+    window.appState.muestrasCert = 0;
+    window.appGuardarRegistros();
+    window.appRender();
+  }
+};
+
+window.appDescargarExcel = function(lista, nombreArchivo) {
+  var regs = lista || window.appState.registros;
+  if (regs.length === 0) { alert("No hay datos para exportar."); return; }
+
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body><table border="1">';
+  html += "<tr><th>Certificado</th><th>Fecha</th><th>Turno</th><th>Inspector</th><th>Gramaje (gr)</th><th>Peso Base (gr)</th><th>Código del Rollo</th><th>Ancho (mm)</th><th>Peso del Rollo (Kg)</th><th>COBB (gr/m2)</th><th>Libre de Materia Extraña (Si/No)</th><th>Ausencia de manchas de aceite y humedad (Si/No)</th><th>Declaración FSC Reciclado y mobius 100% (Si/No)</th></tr>";
+  for (var i = 0; i < regs.length; i++) {
+    var r = regs[i];
+    html += "<tr><td>" + (r.certificado || "S/N") + "</td><td>" + r.fecha + "</td><td>" + r.turno + "</td><td>" + r.inspector + "</td><td>" + r.gramaje + "</td><td>" + r.pesoBase + "</td><td>" + r.codigo + "</td><td>" + r.ancho + "</td><td>" + r.pesoRollo + "</td><td>" + r.cobb + "</td><td>" + r.materia + "</td><td>" + r.manchas + "</td><td>" + r.fsc + "</td></tr>";
+  }
+  html += "</table></body></html>";
+
+  var blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = nombreArchivo || ("Inspeccion_Papel_" + window.appState.sesion.fecha.replace(/\//g, "-") + ".xls");
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+window.appCopiarFilas = function(lista) {
+  var regs = lista || window.appState.registros;
+  if (regs.length === 0) { alert("No hay filas para copiar."); return; }
+  var lineas = [];
+  for (var i = 0; i < regs.length; i++) {
+    var r = regs[i];
+    lineas.push([r.certificado || "S/N", r.fecha, r.turno, r.inspector, r.gramaje, r.pesoBase, r.codigo, r.ancho, r.pesoRollo, r.cobb, r.materia, r.manchas, r.fsc].join("\t"));
+  }
+  var texto = lineas.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(function() {
+      alert("Filas copiadas. Ve a tu Google Sheet y presiona Ctrl + V.");
+    }).catch(function() {
+      alert("Usa el botón Descargar Excel.");
+    });
+  } else {
+    alert("Usa el botón Descargar Excel.");
+  }
+};
+
+window.appCopiarHistorico = function() {
+  if (!window.appEsAdmin()) return;
+  window.appCopiarFilas(window.appFiltrarHistorico());
+};
+
+window.appDescargarExcelHistorico = function() {
+  if (!window.appEsAdmin()) return;
+  window.appDescargarExcel(window.appFiltrarHistorico(), "Historico_Inspeccion_Papel.xls");
+};
+
+// ===== Sincronización con Google Sheets (capa agregada, no altera funciones) =====
+var APP_SYNC_KEY = "inspeccionPapelSyncV1";
+window.appSyncEnCurso = false;
+
+window.appCargarConfigSync = function() {
+  var guardada = {};
+  try {
+    var raw = localStorage.getItem(APP_SYNC_KEY);
+    guardada = raw ? JSON.parse(raw) : {};
+  } catch (e) { guardada = {}; }
+  // La URL y la clave del código mandan: así ningún teléfono
+  // tiene que configurar nada al abrir la app.
+  var urlFija = window.APP_SYNC_URL_FIJA || "";
+  var claveFija = window.APP_SYNC_CLAVE_FIJA || "";
+  if (urlFija.indexOf("https://script.google.com/") === 0) guardada.url = urlFija;
+  if (claveFija && claveFija !== "PEGA_AQUI_LA_CLAVE_DE_SINCRONIZACION") guardada.clave = claveFija;
+  return guardada;
+};
+
+window.appEstadoSync = function(texto) {
+  var el = document.getElementById("syncEstado");
+  if (el) el.textContent = texto;
+};
+
+window.appHashSync = function(texto) {
+  var h = 0;
+  for (var i = 0; i < texto.length; i++) {
+    h = ((h << 5) - h + texto.charCodeAt(i)) | 0;
+  }
+  return texto.length + ":" + h;
+};
+
+window.appDatosSync = function() {
+  return {
+    registros: window.appCargarHistorico(),
+    certificados: window.appCargarCertificados(),
+    catalogos: window.appCargarCatalogos(),
+    tarimas: window.appCargarTarimasGuardadas()
+  };
+};
+
+window.appGuardarConfigSync = function() {
+  if (!window.appEsAdmin()) return;
+  var url = document.getElementById("syncUrl").value.trim();
+  var clave = document.getElementById("syncClave").value.trim();
+  if (!url || url.indexOf("https://script.google.com/") !== 0) {
+    alert("Pega la URL completa de la aplicación web de Apps Script (empieza con https://script.google.com/).");
+    return;
+  }
+  if (!clave) { alert("Escribe la clave de sincronización, la misma del archivo .gs."); return; }
+  var config = window.appCargarConfigSync();
+  config.url = url;
+  config.clave = clave;
+  config.ultimoHash = "";
+  localStorage.setItem(APP_SYNC_KEY, JSON.stringify(config));
+  window.appEstadoSync("Configuración guardada. Sincronizando...");
+  window.appSincronizarSheets(true);
+};
+
+// Llamada general a Apps Script (login central, usuarios y sincronización).
+window.appApiSheets = async function(accion, datos) {
+  var config = window.appCargarConfigSync();
+  if (!config.url || !config.clave) throw new Error("Falta la URL o la clave en el código de la app");
+  var cuerpo = { clave: config.clave, accion: accion };
+  Object.keys(datos || {}).forEach(function(k) { cuerpo[k] = datos[k]; });
+  var respuesta = await fetch(config.url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(cuerpo)
+  });
+  return respuesta.json();
+};
+
+// Aplica en este dispositivo los datos ya combinados que devuelve
+// el Google Sheet: así la computadora ve lo capturado en el teléfono
+// y al revés. Sin esto la sincronización era solo de subida.
+window.appAplicarDatosSync = function(datos) {
+  if (!datos) return;
+  if (Array.isArray(datos.registros)) {
+    try { localStorage.setItem(APP_HISTORICO_KEY, JSON.stringify(datos.registros)); } catch (e) {}
+    // Las muestras de la fecha de la sesión también entran a la tabla
+    // y a Laboratorio de este dispositivo.
+    var fechaSesion = window.appState.sesion ? window.appState.sesion.fecha : "";
+    var actuales = window.appState.registros;
+    datos.registros.forEach(function(r) {
+      var i = -1;
+      for (var k = 0; k < actuales.length; k++) if (actuales[k].id === r.id) { i = k; break; }
+      if (i !== -1) {
+        if ((r.actualizado || 0) >= (actuales[i].actualizado || 0)) actuales[i] = r;
+      } else if (!fechaSesion || r.fecha === fechaSesion) {
+        actuales.push(r);
+      }
+    });
+    actuales.sort(function(a, b) { return a.id - b.id; });
+    window.appGuardarRegistros();
+    // El folio nunca se repite entre dispositivos.
+    var maxFolio = parseInt(localStorage.getItem("inspeccionPapelFolioV1"), 10) || 0;
+    datos.registros.forEach(function(r) { if ((r.folio || 0) > maxFolio) maxFolio = r.folio; });
+    try { localStorage.setItem("inspeccionPapelFolioV1", String(maxFolio)); } catch (e) {}
+  }
+  if (Array.isArray(datos.certificados)) window.appGuardarCertificados(datos.certificados, true);
+  if (Array.isArray(datos.tarimas)) {
+    try { localStorage.setItem(APP_TARIMAS_KEY, JSON.stringify(datos.tarimas)); } catch (e) {}
+  }
+  if (datos.catalogos) window.appGuardarCatalogos(datos.catalogos, true);
+  // Refrescar lo que se esté viendo.
+  try { window.appRenderCatalogos(); } catch (e) {}
+  try { window.appRenderCertificado(); } catch (e) {}
+  try { window.appRender(); } catch (e) {}
+  try { window.appRenderTarimasGuardadas(); } catch (e) {}
+  try { if (window.appEsAdmin()) { window.appRenderHistorico(); window.appRenderHistorialTarimas(); } } catch (e) {}
+};
+
+window.appSincronizarSheets = async function(forzar) {
+  var config = window.appCargarConfigSync();
+  if (!config.url || !config.clave) {
+    if (forzar) window.appEstadoSync("Primero guarda la URL y la clave de sincronización.");
+    return;
+  }
+  if (window.appSyncEnCurso) return;
+  if (!navigator.onLine) {
+    window.appEstadoSync("Sin internet: los datos se enviarán cuando vuelva la conexión.");
+    return;
+  }
+  var datos = window.appDatosSync();
+  var hash = window.appHashSync(JSON.stringify(datos));
+
+  window.appSyncEnCurso = true;
+  window.appEstadoSync("Sincronizando con Google Sheets...");
+  try {
+    var respuesta = await fetch(config.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        clave: config.clave,
+        accion: "sincronizar",
+        token: window.appState.usuarioActual ? window.appState.usuarioActual.token : "",
+        registros: datos.registros,
+        certificados: datos.certificados,
+        catalogos: datos.catalogos,
+        tarimas: datos.tarimas
+      })
+    });
+    var resultado = await respuesta.json();
+    if (!resultado || !resultado.ok) {
+      throw new Error((resultado && resultado.error) || "Respuesta no válida");
+    }
+    if (resultado.datos) window.appAplicarDatosSync(resultado.datos);
+    config.ultimoHash = hash;
+    config.ultimaSync = new Date().toISOString();
+    localStorage.setItem(APP_SYNC_KEY, JSON.stringify(config));
+    window.appEstadoSync("Sincronizado: " + resultado.registros + " registros de papel, " +
+      resultado.tarimas + " de tarimas, " + resultado.certificados +
+      " certificados. Última vez: " + new Date(config.ultimaSync).toLocaleString("es-MX"));
+  } catch (e) {
+    window.appEstadoSync("No se pudo sincronizar (" + e.message + "). Se reintentará solo cuando haya cambios o conexión.");
+  } finally {
+    window.appSyncEnCurso = false;
+  }
+};
+
+window.appIniciarSync = function() {
+  var config = window.appCargarConfigSync();
+  var urlEl = document.getElementById("syncUrl");
+  var claveEl = document.getElementById("syncClave");
+  if (urlEl && config.url) urlEl.value = config.url;
+  if (claveEl && config.clave) claveEl.value = config.clave;
+  if (config.url && config.ultimaSync) {
+    window.appEstadoSync("Última sincronización: " + new Date(config.ultimaSync).toLocaleString("es-MX"));
+  }
+  setInterval(function() { window.appSincronizarSheets(false); }, 30000);
+  window.addEventListener("online", function() { window.appSincronizarSheets(true); });
+  window.appSincronizarSheets(false);
+};
+
+window.addEventListener("DOMContentLoaded", function() { window.appIniciarSync(); });
+</script>
+</body>
+</html>
